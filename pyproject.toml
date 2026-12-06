@@ -23,9 +23,9 @@ dependencies = [
   "cvxpy",
   "xlrd",
   "openpyxl",
-  "ecos",
   "matplotlib",
-  "scikit-learn"
+  "scikit-learn",
+  "torch"
 ]
 
 keywords = ["biomarker"]
