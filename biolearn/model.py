@@ -539,6 +539,14 @@ model_definitions = {
         "output": "Alcohol Consumption",
         "model": {"type": "LinearMethylationModel", "file": "Alcohol.csv"},
     },
+    "CKD_Jones": {
+        "year": 2024,
+        "species": "Human",
+        "tissue": "Blood",
+        "source": "https://doi.org/10.1038/s41598-024-68470-z",
+        "output": "Chronic Kidney Disease Risk",
+        "model": {"type": "LinearMethylationModel", "file": "CKD_Jones.csv"},
+    },
     "DNAmTL": {
         "year": 2019,
         "species": "Human",
