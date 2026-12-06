@@ -1368,7 +1368,7 @@ class DeconvolutionModel:
             problem = cp.Problem(objective, constraints)
 
             # solve optimization problem
-            problem.solve(solver=cp.ECOS)
+            problem.solve()
 
             # return result
             return cell_prop_estimate.value
