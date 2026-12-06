@@ -156,6 +156,10 @@ def is_url(s):
         bool: True if the string is a URL, False otherwise.
     """
     parsed = urlparse(s)
+
+    if len(parsed.scheme) == 1 and parsed.scheme.isalpha():
+        return False
+
     return bool(parsed.scheme)
 
 
