@@ -27,7 +27,7 @@ def anti_trafo(x, adult_age=20):
 
 def preprocess_pasta(df):
     df = df.loc[~df.index.duplicated(keep="first")]  # keep first duplicate
-    genes = pd.read_csv("biolearn/data/Pasta.csv", index_col=0).index
+    genes = pd.read_csv(get_data_file("Pasta.csv"), index_col=0).index
     out = df.reindex(genes)  # select and order genes
     med = np.nanmedian(out.to_numpy())
     out = out.fillna(med)  # fill NA by overall median
