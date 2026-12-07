@@ -497,8 +497,12 @@ class GeoData:
         # Load metadata
         metadata_file = os.path.join(folder_path, f"{name}_metadata.csv")
         if os.path.exists(metadata_file):
+            # keep_default_na=False preserves a literal "None"/"NA" string in a
+            # categorical column; na_values=[""] still treats a genuinely empty
+            # cell (what save_csv writes for a missing numeric value) as NaN, so
+            # the column keeps its numeric dtype on load.
             metadata_df = pd.read_csv(
-                metadata_file, index_col=0, keep_default_na=False
+                metadata_file, index_col=0, keep_default_na=False, na_values=[""]
             )
         else:
             metadata_df = None

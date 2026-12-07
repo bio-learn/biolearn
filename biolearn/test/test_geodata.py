@@ -339,6 +339,24 @@ def test_type_preservation_in_metadata(temp_dir):
     ), "Expected Age column to be numeric"
 
 
+def test_type_preservation_with_missing_numeric_value(temp_dir):
+    """
+    A numeric metadata column with one missing value should still come back
+    numeric, not text, after save and load, while a literal "None" string
+    in a categorical column stays a string rather than becoming NaN.
+    """
+    geodata = create_dummy_geodata(num_samples=3)
+    geodata.metadata.loc[geodata.metadata.index[1], "Age"] = np.nan
+    geodata.save_csv(temp_dir, "missing_numeric")
+    loaded_geodata = GeoData.load_csv(
+        temp_dir, "missing_numeric", series_part="all"
+    )
+    assert pd.api.types.is_numeric_dtype(loaded_geodata.metadata["Age"])
+    assert loaded_geodata.metadata["Age"].isna().sum() == 1
+    assert loaded_geodata.metadata["Age"].mean() == geodata.metadata["Age"].mean()
+    assert (loaded_geodata.metadata["Disease State"] == "None").all()
+
+
 def test_dnam_columns_numeric_and_single_nan():
     file_path = get_test_data_file("")
     data = GeoData.load_csv(file_path, "example")
