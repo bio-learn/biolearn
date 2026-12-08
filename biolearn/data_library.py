@@ -97,6 +97,25 @@ def load_geo_metadata(metadata_file, filekey, id_row):
     return metadata
 
 
+def _read_samples_csv(path, **kwargs):
+    """Read a CSV with one row per sample, keeping the sample ids as text.
+
+    Without this, ids such as "1" or "001" are read as numbers (and "001"
+    becomes 1), so they no longer match the omics files, whose sample ids
+    are column headers and always come back as text.
+    """
+    df = pd.read_csv(path, index_col=0, **kwargs)
+    ids = pd.read_csv(
+        path,
+        usecols=[0],
+        dtype=str,
+        keep_default_na=False,
+        skipinitialspace=kwargs.get("skipinitialspace", False),
+    ).iloc[:, 0]
+    df.index = pd.Index(ids.to_numpy(), name=df.index.name)
+    return df
+
+
 class QualityReport:
     def __init__(self, sample_report, methylation_site_report, summary):
         self.sample_report = sample_report
@@ -497,8 +516,11 @@ class GeoData:
         # Load metadata
         metadata_file = os.path.join(folder_path, f"{name}_metadata.csv")
         if os.path.exists(metadata_file):
-            metadata_df = pd.read_csv(
-                metadata_file, index_col=0, keep_default_na=False
+            # keep_default_na=False keeps text such as "None" as it is;
+            # na_values=[""] still reads an empty cell (what save_csv
+            # writes for a missing value) as NaN, so numbers stay numbers.
+            metadata_df = _read_samples_csv(
+                metadata_file, keep_default_na=False, na_values=[""]
             )
         else:
             metadata_df = None
@@ -579,7 +601,7 @@ class GeoData:
 
         clinical_file = os.path.join(folder_path, f"{name}_clinical.csv")
         clinical_df = (
-            pd.read_csv(clinical_file, index_col=0, skipinitialspace=True)
+            _read_samples_csv(clinical_file, skipinitialspace=True)
             if os.path.exists(clinical_file)
             else None
         )

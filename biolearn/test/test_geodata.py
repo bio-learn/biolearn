@@ -339,6 +339,43 @@ def test_type_preservation_in_metadata(temp_dir):
     ), "Expected Age column to be numeric"
 
 
+def test_missing_values_in_metadata_survive_save_and_load(temp_dir):
+    """
+    A numeric column with a missing value stays numeric after save and load,
+    and the text "None" in a text column stays text.
+    """
+    geodata = create_dummy_geodata(num_samples=3)
+    geodata.metadata["Age"] = [30.0, np.nan, 50.0]
+    geodata.save_csv(temp_dir, "missing_values")
+    loaded = GeoData.load_csv(temp_dir, "missing_values")
+    assert pd.api.types.is_numeric_dtype(loaded.metadata["Age"])
+    assert loaded.metadata["Age"].isna().tolist() == [False, True, False]
+    assert (loaded.metadata["Disease State"] == "None").all()
+
+
+@pytest.mark.parametrize(
+    "sample_ids", [["1", "2", "3"], ["001", "002", "003"]]
+)
+def test_numeric_looking_sample_ids_survive_save_and_load(
+    temp_dir, sample_ids
+):
+    """
+    Sample ids that look like numbers stay text after save and load, so they
+    still match the omics columns and "001" does not become 1.
+    """
+    geodata = create_dummy_geodata(num_samples=3)
+    geodata.dnam.columns = sample_ids
+    geodata.metadata.index = pd.Index(sample_ids, name="SampleID")
+    geodata.clinical = pd.DataFrame(
+        {"albumin": [4.1, 4.2, 4.3]}, index=sample_ids
+    )
+    geodata.save_csv(temp_dir, "numeric_ids")
+    loaded = GeoData.load_csv(temp_dir, "numeric_ids")
+    assert list(loaded.metadata.index) == sample_ids
+    assert list(loaded.clinical.index) == sample_ids
+    assert list(loaded.dnam.columns) == sample_ids
+
+
 def test_dnam_columns_numeric_and_single_nan():
     file_path = get_test_data_file("")
     data = GeoData.load_csv(file_path, "example")
