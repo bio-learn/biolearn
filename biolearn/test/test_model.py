@@ -101,6 +101,22 @@ def test_models(model_name, model_entry):
     )
 
 
+def test_pc_linear_transformation_model_raises_on_no_overlap():
+    coefficients = pd.DataFrame({"Weight": [1.0]}, index=["PC1"])
+    pc_model = model.PCLinearTransformationModel(
+        coefficients, transform=lambda x: x
+    )
+    pc_model.center_ = pd.Series([0.5, 0.6], index=["cg001", "cg002"])
+    pc_model.rotation = pd.DataFrame({"PC1": [0.1, 0.2]}, index=["cg001", "cg002"])
+    pc_model._load_data = lambda: None
+
+    meth = pd.DataFrame({"sample1": [0.9, 0.8]}, index=["cg999", "cg998"])
+    geo_data = GeoData(metadata=pd.DataFrame(index=["sample1"]), dnam=meth)
+
+    with pytest.raises(ValueError, match="No common CpG sites"):
+        pc_model._get_data_matrix(geo_data)
+
+
 def test_dunedin_pace_normalization():
     test_data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
     sample_inputs = test_data.dnam
