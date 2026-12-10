@@ -124,20 +124,10 @@ def impute_with_center(dnam, center, required_cpgs):
     if isinstance(center, torch.Tensor):
         center = pd.Series(center.numpy(), index=required_cpgs)
 
-    # Debug: Check the input data
-    print("Input data shape:", dnam.shape)
-    print("Input CpG sites (first 10):", dnam.index[:10])
-
     # Identify missing CpG sites in the dataset
     missing_cpgs_from_dataset = [
         cpg for cpg in required_cpgs if cpg not in dnam.index
     ]
-
-    # Debug: Check missing CpGs from the dataset
-    print(
-        "Missing CpGs from dataset (first 10):", missing_cpgs_from_dataset[:10]
-    )
-    print(f"Total missing CpGs from dataset: {len(missing_cpgs_from_dataset)}")
 
     # Ensure all required CpG sites are in the center reference
     missing_cpgs_from_center = [
@@ -151,9 +141,6 @@ def impute_with_center(dnam, center, required_cpgs):
 
     # Handle the case where all CpGs are missing
     if len(missing_cpgs_from_dataset) == len(required_cpgs):
-        print(
-            "All required CpGs are missing from the dataset. Imputing all CpGs."
-        )
         # Create a DataFrame for all required CpGs using the center values
         dnam_filled = pd.DataFrame(
             {cpg: [center[cpg]] * len(dnam.columns) for cpg in required_cpgs},
