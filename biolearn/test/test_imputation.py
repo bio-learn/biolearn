@@ -6,6 +6,7 @@ from biolearn.imputation import (
     impute_from_standard,
     impute_from_average,
     hybrid_impute,
+    impute_with_center,
 )
 
 df_test = pd.DataFrame(
@@ -151,6 +152,45 @@ def test_modification_of_threshold():
     assert (
         result.loc["cpg2", "Sample1"] == 1.5
     )  # mean of available value and source value for cpg2
+
+
+class _TensorLike:
+    """Stands in for a torch.Tensor without requiring torch to be installed.
+
+    impute_with_center only needs the object to not be a pandas Series and
+    to expose .numpy(), matching what AltumAgeModel.center actually is.
+    """
+
+    def __init__(self, values):
+        self._values = np.asarray(values, dtype=float)
+
+    def numpy(self):
+        return self._values
+
+
+def test_impute_with_center_accepts_tensor_like_center():
+    dnam = pd.DataFrame(
+        {"Sample1": [1.0, 2.0], "Sample2": [3.0, 4.0]},
+        index=["cpg1", "cpg2"],
+    )
+    # center covers every required cpg, matching AltumAgeModel.center's shape
+    center = _TensorLike([10.0, 20.0, 30.0])
+    result = impute_with_center(dnam, center, ["cpg1", "cpg2", "cpg3"])
+    assert no_missing_values(result)
+    assert result.loc["cpg3", "Sample1"] == 30.0
+    assert result.loc["cpg3", "Sample2"] == 30.0
+
+
+def test_impute_with_center_accepts_series_center():
+    dnam = pd.DataFrame(
+        {"Sample1": [1.0, 2.0], "Sample2": [3.0, 4.0]},
+        index=["cpg1", "cpg2"],
+    )
+    center = pd.Series({"cpg1": 10.0, "cpg2": 20.0, "cpg3": 30.0})
+    result = impute_with_center(dnam, center, ["cpg1", "cpg2", "cpg3"])
+    assert no_missing_values(result)
+    assert result.loc["cpg3", "Sample1"] == 30.0
+    assert result.loc["cpg3", "Sample2"] == 30.0
 
 
 # Run the tests
