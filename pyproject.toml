@@ -24,8 +24,7 @@ dependencies = [
   "xlrd",
   "openpyxl",
   "matplotlib",
-  "scikit-learn",
-  "torch"
+  "scikit-learn"
 ]
 
 keywords = ["biomarker"]
@@ -62,6 +61,8 @@ gpage = [
 	# gpy 1.13.2 is the newest release that also pins numpy<2
 	"gpy>=1.13.2,<1.14; python_version < '3.11'",
 ]
+# Required for AltumAge (PyTorch neural network clock)
+altumage = ["torch"]
 # Requirements necessary for building the documentation
 doc = [
     "biolearn[plotting,examples]",
@@ -82,10 +83,9 @@ doc = [
 ]
 # A combination of dependencies useful for developers
 dev = [
-	"biolearn[test,plotting,examples,doc,gpage]",
+	"biolearn[test,plotting,examples,doc,gpage,altumage]",
 	"jupyterlab",
 	"scikit-learn",
-	"torch",
 	"torchvision"
 ]
 
