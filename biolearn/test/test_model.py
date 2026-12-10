@@ -16,6 +16,13 @@ TOLERANCES = defaultdict(lambda: 1e-5)
 TOLERANCES["AltumAge"] = 2e-4
 # MiAge: iterative algorithm can drift ~3e-5 across Python/platform versions.
 TOLERANCES["MiAge"] = 5e-5
+# Deconvolution models solve a QP whose optimum is flat: different cvxpy
+# solvers reach the same objective value (within 5e-9) but can land on
+# slightly different cell proportions, up to about 1e-5, depending on
+# which solver is installed.
+TOLERANCES["DeconvoluteBlood450K"] = 3e-5
+TOLERANCES["DeconvoluteBloodEPIC"] = 3e-5
+TOLERANCES["TwelveCellDeconvoluteBloodEPIC"] = 3e-5
 
 sample_inputs = load_test_data_file("testset/testset_methylation_part0.csv")
 
