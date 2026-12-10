@@ -21,13 +21,9 @@ def test_generated_csv_uses_lf(tmp_path, monkeypatch):
         ),
     )
 
-    expected_bytes = dnam.to_csv(
-        lineterminator="\n"
-    ).encode("utf-8")
+    expected_bytes = dnam.to_csv(lineterminator="\n").encode("utf-8")
 
-    expected_hash = hashlib.sha256(
-        expected_bytes
-    ).hexdigest()
+    expected_hash = hashlib.sha256(expected_bytes).hexdigest()
 
     generator = Path(__file__).with_name("generate.py")
 
@@ -43,12 +39,7 @@ def test_generated_csv_uses_lf(tmp_path, monkeypatch):
 
     runpy.run_path(str(temporary_generator))
 
-    output = (
-        tmp_path
-        / "data"
-        / "testset"
-        / "testset_methylation_part0.csv"
-    )
+    output = tmp_path / "data" / "testset" / "testset_methylation_part0.csv"
 
     assert output.read_bytes() == expected_bytes
     assert b"\r\n" not in output.read_bytes()
