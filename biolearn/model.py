@@ -37,6 +37,18 @@ def preprocess_pasta(df):
     return out
 
 
+def zhang_standardization(dnam):
+    """Preprocessing from Zhang et al. (2019), as in the authors' pred.R.
+
+    Fills each probe's missing values with that probe's mean across samples,
+    drops probes missing in every sample, then standardizes each sample
+    across all its probes (mean 0, SD 1 with n - 1, like R's scale()).
+    """
+    filled = dnam.where(dnam.notna(), dnam.mean(axis=1), axis=0)
+    filled = filled.dropna(how="all")
+    return (filled - filled.mean()) / filled.std()
+
+
 def olink_standardization_preprocess(reference_sd_file):
     """
     Create a preprocessing function that standardizes Olink protein data
@@ -460,6 +472,19 @@ model_definitions = {
         "source": "https://www.nature.com/articles/ncomms14617",
         "output": "Mortality Risk",
         "model": {"type": "LinearMethylationModel", "file": "Zhang_10.csv"},
+    },
+    "ZhangEN": {
+        "year": 2019,
+        "species": "Human",
+        "tissue": "Multi-tissue",
+        "source": "https://doi.org/10.1186/s13073-019-0667-1",
+        "output": "Age (Years)",
+        "model": {
+            "type": "LinearMethylationModel",
+            "file": "ZhangEN.csv",
+            "preprocess": zhang_standardization,
+            "transform": lambda sum: sum + 65.79295,
+        },
     },
     "DunedinPoAm38": {
         "year": 2020,
