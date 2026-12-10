@@ -15,7 +15,6 @@ from biolearn.visualize import (
     plot_clock_correlation_matrix,
     plot_clock_deviation_heatmap,
     plot_age_prediction,
-    plot_health_outcome
 )
 
 ################################################################################
@@ -58,15 +57,9 @@ plot_age_prediction(
 ################################################################################
 # Visualize model predictions against its corresponding health outcome
 # ------------------------------------------------------------------------------
-
-# Load an appropriate GEO dataset for the corresponding model
-down_syndrome_data = DataLibrary().get("GSE52588").load()
-
-model = [ModelGallery().get("DownSyndrome")]
-
-plot_health_outcome(
-    models=model,
-    data=down_syndrome_data,
-    # Provide the health outcome column name
-    health_outcome_col="disease_state",
-)
+#
+# This section is skipped: the DownSyndrome model needs EPIC-only CpG sites,
+# and GSE52588 is a 450k dataset, so predicting on it raises a missing-sites
+# error. The autoscan library has no EPIC dataset with both Down syndrome
+# cases and healthy controls yet (see
+# https://github.com/bio-learn/biolearn/issues/249).
