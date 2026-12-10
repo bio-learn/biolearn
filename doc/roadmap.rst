@@ -8,7 +8,7 @@ The omics revolution is transforming biology by providing a wealth of data that 
    :alt: Biolearn Roadmap
 
 
-Currently, Biolearn supports primarily epigenetic methylation models with 25 models and easy to load data sources from `GEO <https://www.ncbi.nlm.nih.gov/geo/>`_ comprising collectively thousands of samples. We have big ambitions for Biolearn but we need help to achieve them. How can you help?
+Currently, Biolearn supports dozens of models (see the `model table <clocks.html>`_), mostly epigenetic methylation models, and easy to load data sources from `GEO <https://www.ncbi.nlm.nih.gov/geo/>`_ comprising collectively thousands of samples. We have big ambitions for Biolearn but we need help to achieve them. How can you help?
 
 - **You can code.**
 
@@ -37,4 +37,4 @@ Currently, Biolearn supports primarily epigenetic methylation models with 25 mod
 Join Us
 =======
 
-If you would like to contriubte join our `Discord server <https://discord.gg/wZH85WRTxN>`_ and reach out to any of our Maintainers.
+If you would like to contribute, join our `Discord server <https://discord.gg/wZH85WRTxN>`_ and reach out to any of our Maintainers.
