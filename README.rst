@@ -37,7 +37,32 @@ To verify the library was installed correctly open python or a jupyter notebook 
 
     from biolearn.data_library import DataLibrary
 
-If it executes with no errors then the library is installed. To get started check out `some code examples <https://bio-learn.github.io/auto_examples/index.html>`_
+If it executes with no errors then the library is installed.
+
+Some features need optional extras:
+
+.. code-block:: bash
+
+    pip install "biolearn[plotting]"   # biolearn.visualize and biolearn.mortality plots (seaborn)
+    pip install "biolearn[gpage]"      # the GPAge clocks (GPy)
+    pip install "biolearn[examples]"   # survival analysis in the examples (lifelines)
+
+Quick example
+=============
+
+Load a public GEO dataset and run two aging clocks on it:
+
+.. code-block:: python
+
+    from biolearn.data_library import DataLibrary
+    from biolearn.model_gallery import ModelGallery
+
+    data = DataLibrary().get("GSE41169").load()
+    gallery = ModelGallery()
+    horvath = gallery.get("Horvathv1").predict(data)  # DNAm age in years
+    pace = gallery.get("DunedinPACE").predict(data)   # pace of aging, years per year
+
+Each result is a DataFrame with one row per sample. To get started check out `some code examples <https://bio-learn.github.io/auto_examples/index.html>`_
 
 Discord server
 ==============
