@@ -28,6 +28,7 @@ def test_https_url():
 def test_http_url():
     assert is_url("http://example.com/data.csv")
 
+
 def test_ftp_url():
     assert is_url("ftp://example.com/data.csv")
 
