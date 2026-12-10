@@ -107,7 +107,9 @@ def calculate_mortality_hazard_ratios(data, predictor_results):
     )
 
     # Remove rows missing any column the Cox fit below needs
-    analysis_df = analysis_df.dropna(subset=["dead", "years_until_death", "age"])
+    analysis_df = analysis_df.dropna(
+        subset=["dead", "years_until_death", "age"]
+    )
 
     # Standardize the clock values
     for clock in predictor_results.columns:
@@ -166,7 +168,9 @@ def calculate_age_adjusted_c_index(data, predictor_results):
     )
 
     # Remove rows missing any column the Cox fit below needs
-    analysis_df = analysis_df.dropna(subset=["dead", "age", "years_until_death"])
+    analysis_df = analysis_df.dropna(
+        subset=["dead", "age", "years_until_death"]
+    )
 
     c_index_values = []
 
@@ -213,7 +217,9 @@ def calculate_log_rank_test(data, predictor_results):
     )
 
     # Remove rows missing any column the Cox fit below needs
-    analysis_df = analysis_df.dropna(subset=["dead", "age", "years_until_death"])
+    analysis_df = analysis_df.dropna(
+        subset=["dead", "age", "years_until_death"]
+    )
 
     log_rank_stats = []
     p_values = []
