@@ -718,7 +718,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://doi.org/10.1038/s43587-024-00600-8",
-        "output": "Mortality Risk",
+        "output": "Age (Years)",
         "model": {
             "type": "LinearMethylationModel",
             "file": "StocZ.csv",
@@ -945,7 +945,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://pubmed.ncbi.nlm.nih.gov/23061750/",
-        "output": "Age (Years)",
+        "output": "ELOVL2 Methylation (Beta)",
         "model": {
             "type": "LinearMethylationModel",
             "file": "Garagnani.csv",
@@ -957,7 +957,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://www.medrxiv.org/content/10.1101/2024.04.08.24305469v1",
-        "output": "Mortality Risk by Organ",
+        "output": "Age (Years) by Organ",
         "model": {
             "type": "LinearMultipartProteomicModel",
             "preprocess": olink_standardization_preprocess(
@@ -972,7 +972,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://www.medrxiv.org/content/10.1101/2024.04.08.24305469v1",
-        "output": "Age (Years) by Organ",
+        "output": "Mortality Risk by Organ",
         "model": {
             "type": "LinearMultipartProteomicModel",
             "preprocess": olink_standardization_preprocess(
@@ -987,7 +987,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://www.medrxiv.org/content/10.1101/2024.04.08.24305469v1",
-        "output": "Mortality Risk by Organ",
+        "output": "Age (Years) by Organ",
         "model": {
             "type": "LinearMultipartProteomicModel",
             "preprocess": olink_standardization_preprocess(
@@ -1002,7 +1002,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://www.medrxiv.org/content/10.1101/2024.04.08.24305469v1",
-        "output": "Age (Years) by Organ",
+        "output": "Mortality Risk by Organ",
         "model": {
             "type": "LinearMultipartProteomicModel",
             "preprocess": olink_standardization_preprocess(
@@ -1029,7 +1029,7 @@ model_definitions = {
         "species": "Human",
         "tissue": "Blood",
         "source": "https://doi.org/10.1371/journal.pone.0014821",
-        "output": "Age (years)",
+        "output": "EDARADD Methylation (Beta)",
         "model": {
             "type": "LinearMethylationModel",
             "file": "Bocklandt.csv",
