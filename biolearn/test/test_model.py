@@ -107,7 +107,9 @@ def test_pc_linear_transformation_model_raises_on_no_overlap():
         coefficients, transform=lambda x: x
     )
     pc_model.center_ = pd.Series([0.5, 0.6], index=["cg001", "cg002"])
-    pc_model.rotation = pd.DataFrame({"PC1": [0.1, 0.2]}, index=["cg001", "cg002"])
+    pc_model.rotation = pd.DataFrame(
+        {"PC1": [0.1, 0.2]}, index=["cg001", "cg002"]
+    )
     pc_model._load_data = lambda: None
 
     meth = pd.DataFrame({"sample1": [0.9, 0.8]}, index=["cg999", "cg998"])
