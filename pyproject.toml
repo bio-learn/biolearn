@@ -58,8 +58,9 @@ examples = ["lifelines"]
 # Required for GP-age clock (Gaussian Process regression)
 gpage = [
 	"gpy>=1.10.0",
-	# gpy 1.14+ needs paramz>0.9.6, which requires Python 3.11+
-	"gpy<1.14; python_version < '3.11'",
+	# paramz 0.9.6 (last release for Python 3.10) breaks on numpy 2, and
+	# gpy 1.13.2 is the newest release that also pins numpy<2
+	"gpy>=1.13.2,<1.14; python_version < '3.11'",
 ]
 # Requirements necessary for building the documentation
 doc = [
