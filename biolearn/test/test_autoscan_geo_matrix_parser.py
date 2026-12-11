@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
-from unittest.mock import Mock, patch
+import requests
+from unittest.mock import patch
 
 from biolearn.data_library import (
     AutoScanGeoMatrixParser,
@@ -44,19 +45,38 @@ def test_series_has_no_matrix_data_error():
             library.get("GSE121633").load()
 
 
-def test_metadata_query_non_json_response_error():
-    parser = AutoScanGeoMatrixParser(
+def _autoscan_parser():
+    return AutoScanGeoMatrixParser(
         {
             "matrix_file": "unused",
             "metadata_keys_parse": {},
             "metadata_query": "unused",
         }
     )
-    html_response = Mock()
-    html_response.json.side_effect = ValueError("Expecting value")
 
+
+def _html_response(status_code):
+    response = requests.Response()
+    response.status_code = status_code
+    response.url = "https://example.org/geo2r"
+    response.headers["Content-Type"] = "text/html; charset=utf-8"
+    response._content = b"<!doctype html><html>reCAPTCHA</html>"
+    return response
+
+
+def test_metadata_query_non_json_response_error():
     with patch(
-        "biolearn.data_library.requests.get", return_value=html_response
+        "biolearn.data_library.requests.get",
+        return_value=_html_response(200),
     ):
         with pytest.raises(ValueError, match="did not return JSON"):
-            parser._create_metadata("https://example.org/geo2r")
+            _autoscan_parser()._create_metadata("https://example.org/geo2r")
+
+
+def test_metadata_query_http_error_status():
+    with patch(
+        "biolearn.data_library.requests.get",
+        return_value=_html_response(503),
+    ):
+        with pytest.raises(requests.HTTPError):
+            _autoscan_parser()._create_metadata("https://example.org/geo2r")
