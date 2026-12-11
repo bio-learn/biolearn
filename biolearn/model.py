@@ -1631,6 +1631,11 @@ class PCLinearTransformationModel(LinearModel):
 
         # Intersect with CpGs in reference files
         intersecting_cpgs = meth.index.intersection(self.center_.index)
+        if len(intersecting_cpgs) == 0:
+            raise ValueError(
+                "No common CpG sites found between the methylation data and "
+                "this model's center/rotation reference."
+            )
 
         meth = meth.loc[intersecting_cpgs]
         center_ = self.center_.loc[intersecting_cpgs]
