@@ -52,7 +52,7 @@ limit, pass a ``LocalFolderCache`` to ``DataLibrary``:
     from biolearn.data_library import DataLibrary
 
     cache = LocalFolderCache('data/cache/', 1000)
-    data_source = DataLibrary(cache=cache).get(geo)
+    data = DataLibrary(cache=cache).get("GSE41169").load()
 
 The second argument is the cache's maximum size in gigabytes.
 
