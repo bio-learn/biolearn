@@ -35,6 +35,8 @@ def sex_parser(s):
 
 def extract_numeric(s):
     """Extract the first numeric value from a string."""
+    if not isinstance(s, str):
+        return None
     match = re.search(r"(\d+(\.\d+)?)", s)
     return float(match.group(1)) if match else None
 
@@ -77,8 +79,47 @@ def map_and_prune_columns(data, column_mapping):
     return data
 
 
+def _characteristics_by_label(metadata_file, id_row):
+    """Each sample's !Sample_characteristics_ch1 values, keyed by label.
+
+    GEO rows are ragged when samples carry different characteristics, so a
+    label is not always on the same row for every sample.
+    """
+    # ponytail: the characteristics sit within a few hundred lines of the id
+    # row in every GEO series matrix; read further if one ever does not.
+    rows = pd.read_table(
+        metadata_file,
+        index_col=0,
+        header=None,
+        dtype=str,
+        skiprows=lambda x: x < id_row - 1,
+        nrows=500,
+    )
+    ids = rows.iloc[0]
+    chars = rows[rows.index == "!Sample_characteristics_ch1"]
+    return {
+        ids[col]: {
+            v.split(":", 1)[0].strip().lower(): v
+            for v in chars[col].dropna()
+            if ":" in v
+        }
+        for col in chars.columns
+    }
+
+
 def load_geo_metadata(metadata_file, filekey, id_row):
-    load_list = [(key, filekey[key]["row"] - 1) for key in filekey.keys()]
+    """Load metadata fields from a GEO series matrix.
+
+    A field is read from a fixed ``row``, or, if it has a ``key`` (a label,
+    or a list of labels), from whichever characteristics row holds that label
+    for each sample.
+    """
+    keyed = {k: v for k, v in filekey.items() if "key" in v}
+    load_list = [
+        (key, filekey[key]["row"] - 1)
+        for key in filekey.keys()
+        if key not in keyed
+    ]
     load_list.sort(key=lambda x: x[1])
     load_rows = [x[1] for x in load_list]
     column_names = [x[0] for x in load_list]
@@ -90,6 +131,19 @@ def load_geo_metadata(metadata_file, filekey, id_row):
     metadata.index = column_names
     metadata = metadata.transpose()
     metadata.index.name = "id"
+    if keyed:
+        chars = _characteristics_by_label(metadata_file, id_row)
+        for col, spec in keyed.items():
+            labels = spec["key"]
+            labels = [labels] if isinstance(labels, str) else labels
+            labels = [label.lower() for label in labels]
+            metadata[col] = [
+                next(
+                    (chars[i][l] for l in labels if l in chars.get(i, {})),
+                    None,
+                )
+                for i in metadata.index
+            ]
     for col in metadata.columns:
         parser_name = filekey[col]["parse"]
         parser = parsers[parser_name]
