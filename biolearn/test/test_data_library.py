@@ -395,3 +395,50 @@ def test_datasource_with_unknown_corrections():
     with pytest.raises(ValueError) as e:
         source.load()
     assert "Unknown correction" in str(e.value)
+
+
+def test_metadata_key_reads_ragged_characteristics(tmp_path):
+    # GSM2 has an extra characteristic, which shifts its later rows down one.
+    matrix = tmp_path / "ragged_series_matrix.txt"
+    matrix.write_text(
+        '!Series_title\t"ragged"\n'
+        '!Sample_geo_accession\t"GSM1"\t"GSM2"\n'
+        '!Sample_characteristics_ch1\t"gender: F"\t"replicate: 2"\n'
+        '!Sample_characteristics_ch1\t"age: 40"\t"gender: M"\n'
+        '!Sample_characteristics_ch1\t"tissue: blood"\t"age (yrs): 55"\n'
+        '!Sample_characteristics_ch1\t""\t"tissue: saliva"\n'
+        "!series_matrix_table_begin\n"
+        '"ID_REF"\t"GSM1"\t"GSM2"\n'
+        "cg1\t0.1\t0.2\n"
+        "!series_matrix_table_end\n"
+    )
+    source = DataSource(
+        {
+            "id": "Ragged",
+            "path": str(matrix),
+            "parser": {
+                "type": "geo-matrix",
+                "id-row": 2,
+                "matrix-start": 8,
+                "metadata": {
+                    "sex": {"key": "gender", "parse": "sex"},
+                    "age": {"key": ["age", "age (yrs)"], "parse": "numeric"},
+                    "tissue": {"key": "tissue", "parse": "string"},
+                    "first": {"row": 3, "parse": "string"},
+                },
+            },
+        }
+    )
+    meta = source.load().metadata
+    assert meta.loc["GSM1"].to_dict() == {
+        "sex": 0,
+        "age": 40.0,
+        "tissue": "blood",
+        "first": "F",
+    }
+    assert meta.loc["GSM2"].to_dict() == {
+        "sex": 1,
+        "age": 55.0,
+        "tissue": "saliva",
+        "first": "2",
+    }

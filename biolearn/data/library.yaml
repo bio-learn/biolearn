@@ -79,7 +79,6 @@ items:
   title: 'FlowSorted.Blood.EPIC: An optimized library for reference-based deconvolution
     of whole-blood biospecimens assayed using the Illumina HumanMethylationEPIC BeadArray
     (II)'
-  corrections: fix_gse110554
   summary: DNA methylation assessments of peripheral blood DNA can be used to accurately
     estimate the relative proportions of underlying leukocyte subtypes. Such cell
     deconvolution analysis relies on libraries of discriminating differentially methylated
@@ -126,64 +125,64 @@ items:
         row: 51
         parse: string
       array_well:
-        row: 52
+        key: "array_well"
         parse: string
       cell_type:
-        row: 53
+        key: "cell type"
         parse: string
       cd4t:
-        row: 54
+        key: "cd4t"
         parse: string
       cd8t:
-        row: 55
+        key: "cd8t"
         parse: string
       bcell:
-        row: 56
+        key: "bcell"
         parse: string
       nk:
-        row: 57
+        key: "nk"
         parse: string
       mono:
-        row: 58
+        key: "mono"
         parse: string
       neu:
-        row: 59
+        key: "neu"
         parse: string
       purity:
-        row: 60
+        key: "purity"
         parse: string
       sex:
-        row: 61
+        key: "sex"
         parse: sex
       age:
-        row: 62
+        key: "age"
         parse: numeric
       weight_kg:
-        row: 63
+        key: "weight_kg"
         parse: string
       height_m:
-        row: 64
+        key: "height_m"
         parse: string
       bmi:
-        row: 65
+        key: "bmi"
         parse: string
       bmi_clas:
-        row: 66
+        key: "bmi_clas"
         parse: string
       ethnicity_wide:
-        row: 67
+        key: "ethnicity_wide"
         parse: string
       ethnic_self:
-        row: 68
+        key: "ethnic_self"
         parse: string
       smoker:
-        row: 69
+        key: "smoker"
         parse: string
       array:
-        row: 70
+        key: "array"
         parse: string
       slide:
-        row: 72
+        key: "slide"
         parse: string
     id-row: 39
 - id: GSE40279
@@ -330,13 +329,13 @@ items:
         row: 44
         parse: numeric
       age_at_menarche:
-        row: 45
+        key: "age at menarche"
         parse: string
       cancer_type_(icd-10):
-        row: 46
+        key: "cancer type (icd-10)"
         parse: string
       time_to_diagnosis:
-        row: 47
+        key: "time to diagnosis"
         parse: string
 - id: GSE73103
   title: Many obesity-associated SNPs strongly associate with DNA methylation changes
@@ -622,22 +621,22 @@ items:
         row: 44
         parse: string
       sentrix_id:
-        row: 45
+        key: "sentrix id"
         parse: string
       sentrix_position:
-        row: 46
+        key: "sentrix position"
         parse: string
       experiment:
-        row: 47
+        key: "experiment"
         parse: string
       cell_type:
-        row: 51
+        key: "cell type"
         parse: string
       age_at_collection_months:
-        row: 49
+        key: "age at collection months"
         parse: string
       ethnicity:
-        row: 50
+        key: "ethnicity"
         parse: string
 - id: GSE64495
   title: DNA methylation profiles of human blood samples from a severe developmental
@@ -1061,58 +1060,58 @@ items:
         row: 69
         parse: string
       exclude:
-        row: 70
+        key: "exclude"
         parse: string
       exclude2:
-        row: 71
+        key: "exclude2"
         parse: string
       neu.cbc:
-        row: 72
+        key: "neu.cbc"
         parse: string
       lymph.cbc:
-        row: 73
+        key: "lymph.cbc"
         parse: string
       mono.cbc:
-        row: 74
+        key: "mono.cbc"
         parse: string
       treg:
-        row: 75
+        key: "treg"
         parse: string
       cd4nv:
-        row: 76
+        key: "cd4nv"
         parse: string
       cd4mem:
-        row: 77
+        key: "cd4mem"
         parse: string
       cd4t:
-        row: 78
+        key: "cd4t"
         parse: string
       cd8t:
-        row: 79
+        key: "cd8t"
         parse: string
       bnv:
-        row: 80
+        key: "bnv"
         parse: string
       bmem:
-        row: 81
+        key: "bmem"
         parse: string
       bcell:
-        row: 82
+        key: "bcell"
         parse: string
       nk:
-        row: 83
+        key: "nk"
         parse: string
       mono:
-        row: 84
+        key: "mono"
         parse: string
       neu:
-        row: 85
+        key: "neu"
         parse: string
       eos:
-        row: 86
+        key: "eos"
         parse: string
       gran:
-        row: 87
+        key: "gran"
         parse: string
       cell_type:
         row: 99
@@ -1754,22 +1753,22 @@ items:
         row: 56
         parse: sex
       race:
-        row: 57
+        key: "race"
         parse: string
       age:
-        row: 58
+        key: "age"
         parse: numeric
       tau_a1:
-        row: 59
+        key: "tau_a1"
         parse: string
       tau_a2:
-        row: 60
+        key: "tau_a2"
         parse: string
       batch:
-        row: 61
+        key: "batch"
         parse: string
       tissue:
-        row: 62
+        key: "tissue"
         parse: string
 - id: GSE53840
   title: Whole blood DNA methylation samples from HIV positive men [2013 study]
@@ -1878,19 +1877,19 @@ items:
     matrix-start: 85
     metadata:
       sex:
-        row: 57
+        key: "gender"
         parse: sex
       age:
-        row: 58
+        key: ["age", "age (yrs)"]
         parse: numeric
       tissue:
-        row: 59
+        key: "tissue"
         parse: string
       diabetes:
-        row: 60
+        key: "diabetes"
         parse: string
       ethnicity:
-        row: 61
+        key: "ethnicity"
         parse: string
 - id: GSE67751
   title: Blood Illumina Inf 450 DNA methylation samples from HIV+ and HIV- human subjects
