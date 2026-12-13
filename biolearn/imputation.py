@@ -1,5 +1,4 @@
 import pandas as pd
-import torch
 from biolearn.util import get_data_file
 
 
@@ -120,8 +119,11 @@ def impute_with_center(dnam, center, required_cpgs):
     Returns:
         DataFrame: The DNA methylation data with missing CpG sites imputed.
     """
-    # Convert center to a pandas Series if it's a tensor
-    if isinstance(center, torch.Tensor):
+    # Convert center to a pandas Series if it's a tensor. Checked by what
+    # it isn't rather than isinstance(center, torch.Tensor), so this file
+    # doesn't need torch installed: the only two callers ever pass either
+    # a pandas Series already, or an AltumAgeModel.center torch Tensor.
+    if not isinstance(center, pd.Series):
         center = pd.Series(center.numpy(), index=required_cpgs)
 
     # Debug: Check the input data
