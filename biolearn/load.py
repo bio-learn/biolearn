@@ -224,5 +224,4 @@ def load_nhanes(year):
         },
         axis=1,
     )
-    df = df.rename({"LB2RDW": "LBXRDW", "LB2WBCSI": "LBXWBCSI"}, axis=1)
     return df

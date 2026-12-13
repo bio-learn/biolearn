@@ -199,11 +199,11 @@ class LocalFolderCache:
             os.remove(path)
 
     def _remove_legacy_files(self) -> None:
-        """Delete any file that does *not* follow the three‑part naming scheme."""
-        for fname in os.listdir(self.path):
-            if fname.count("__") != 2 or not fname.endswith(".pkl"):
-                continue  # not a cache file
-            # legacy files have <key>.pkl (zero separators) or <key>__misc.pkl (one separator)
+        """Delete any file that does *not* follow the three‑part naming scheme.
+
+        Legacy files have <key>.pkl (zero separators) or <key>__misc.pkl
+        (one separator).
+        """
         for fname in list(os.listdir(self.path)):
             if not fname.endswith(".pkl"):
                 continue
