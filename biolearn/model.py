@@ -1177,7 +1177,6 @@ if _TORCH_AVAILABLE:
             x = self.linear6(x)
             return x
 
-
     class AltumAgeModel:
         def __init__(self, weights_path=None, preprocess_file_path=None):
             self.model = AltumAgeNeuralNetwork()
@@ -1238,8 +1237,14 @@ if _TORCH_AVAILABLE:
             Returns:
                 pd.DataFrame: Predictions from the model with a column named "Predicted".
             """
-            if self.reference is None or self.center is None or self.scale is None:
-                raise RuntimeError("AltumAge preprocessing parameters missing.")
+            if (
+                self.reference is None
+                or self.center is None
+                or self.scale is None
+            ):
+                raise RuntimeError(
+                    "AltumAge preprocessing parameters missing."
+                )
             if not self._weights_loaded:
                 raise RuntimeError(
                     "AltumAge used without loaded weights. Please provide AltumAge.pt file."
@@ -1299,9 +1304,6 @@ if _TORCH_AVAILABLE:
 
         def methylation_sites(self):
             return list(self.reference)
-
-
-
 
 else:
 
