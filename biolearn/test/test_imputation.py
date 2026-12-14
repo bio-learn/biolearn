@@ -1,11 +1,13 @@
 import pytest
 import pandas as pd
 import numpy as np
+import torch
 
 from biolearn.imputation import (
     impute_from_standard,
     impute_from_average,
     hybrid_impute,
+    impute_with_center,
 )
 
 df_test = pd.DataFrame(
@@ -151,6 +153,67 @@ def test_modification_of_threshold():
     assert (
         result.loc["cpg2", "Sample1"] == 1.5
     )  # mean of available value and source value for cpg2
+
+
+@pytest.mark.parametrize("tensor_center", [False, True])
+@pytest.mark.parametrize(
+    "input_kind", ["unrelated", "empty", "cpg_sample_name"]
+)
+def test_impute_with_center_all_required_cpgs_absent(
+    tensor_center, input_kind
+):
+    required = ["cg_third", "cg_first", "cg_second"]
+    # Deliberately keep the Series in a different order from required.
+    center = pd.Series({"cg_first": 0.2, "cg_second": 0.5, "cg_third": 0.8})
+    if tensor_center:
+        center = torch.tensor(center.loc[required].to_numpy())
+    samples = ["sample_B", "sample_A"]
+    if input_kind == "cpg_sample_name":
+        samples = ["cg_first", "sample_A"]
+    dnam = pd.DataFrame([[0.1, 0.9]], index=["cg_unrelated"], columns=samples)
+    if input_kind == "empty":
+        dnam = dnam.iloc[:0]
+    original = dnam.copy(deep=True)
+
+    result = impute_with_center(dnam, center, required)
+
+    expected = pd.DataFrame(
+        [[0.8, 0.8], [0.2, 0.2], [0.5, 0.5]],
+        index=required,
+        columns=samples,
+    )
+    pd.testing.assert_frame_equal(result, expected)
+    pd.testing.assert_frame_equal(dnam, original)
+
+
+def test_impute_with_center_partial_overlap_preserves_observed_rows():
+    dnam = pd.DataFrame(
+        [[0.1, np.nan], [0.9, 0.7]],
+        index=["cg_first", "cg_unrelated"],
+        columns=["sample_B", "sample_A"],
+    )
+    original = dnam.copy(deep=True)
+    center = pd.Series({"cg_first": 0.2, "cg_second": 0.5})
+
+    result = impute_with_center(dnam, center, ["cg_second", "cg_first"])
+
+    expected = pd.DataFrame(
+        [[0.5, 0.5], [0.1, np.nan]],
+        index=["cg_second", "cg_first"],
+        columns=dnam.columns,
+    )
+    pd.testing.assert_frame_equal(result, expected)
+    pd.testing.assert_frame_equal(dnam, original)
+
+
+def test_impute_with_center_absent_reference_raises():
+    dnam = pd.DataFrame(columns=["sample_A", "sample_B"])
+    center = pd.Series({"cg_first": 0.2})
+
+    with pytest.raises(
+        ValueError, match="missing from the center reference.*cg_second"
+    ):
+        impute_with_center(dnam, center, ["cg_first", "cg_second"])
 
 
 # Run the tests
