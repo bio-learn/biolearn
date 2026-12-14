@@ -110,7 +110,12 @@ def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
 
 def impute_with_center(dnam, center, required_cpgs):
     """
-    Imputes missing CpG sites using the center reference values.
+    Imputes absent CpG rows using the center reference values.
+
+    Returns required CpGs as rows and preserves the input sample columns,
+    including when every required CpG is absent. Existing rows are unchanged;
+    missing values within those rows are not filled here.
+    Fully reference-imputed samples contain no measured model-required CpGs.
 
     Args:
         dnam (DataFrame): The DNA methylation data with CpG sites as rows and samples as columns.
@@ -155,9 +160,9 @@ def impute_with_center(dnam, center, required_cpgs):
             "All required CpGs are missing from the dataset. Imputing all CpGs."
         )
         # Create a DataFrame for all required CpGs using the center values
-        dnam_filled = pd.DataFrame(
+        dnam_filled = pd.DataFrame.from_dict(
             {cpg: [center[cpg]] * len(dnam.columns) for cpg in required_cpgs},
-            index=required_cpgs,
+            orient="index",
             columns=dnam.columns,
         )
         return dnam_filled
