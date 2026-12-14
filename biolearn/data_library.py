@@ -427,6 +427,12 @@ class GeoData:
         """
         Saves the GeoData instance to CSV files according to the DNA Methylation Array Data Standard V-2410.
 
+        When methylation data is provided, obsolete numeric methylation parts
+        for this name are removed after all files have been written. Cleanup
+        preserves other datasets, non-part files, directories, and symlinks.
+        Multi-file writes are not atomic; a failed write may leave some files
+        updated, but does not trigger removal of obsolete parts.
+
         Args:
             folder_path (str): The directory where the files will be saved.
             name (str): The base name for the saved files.
@@ -435,6 +441,7 @@ class GeoData:
             None
         """
         os.makedirs(folder_path, exist_ok=True)
+        written_methylation_parts = set()
 
         # Save metadata
         if self.metadata is not None:
@@ -455,11 +462,13 @@ class GeoData:
                         folder_path, f"{name}_methylation_part{i + 1}.csv"
                     )
                     part_df.to_csv(file_name)
+                    written_methylation_parts.add(os.path.basename(file_name))
             else:
                 file_name = os.path.join(
                     folder_path, f"{name}_methylation_part1.csv"
                 )
                 self.dnam.to_csv(file_name)
+                written_methylation_parts.add(os.path.basename(file_name))
 
         # Save RNA and protein data (if present)
         if self.rna is not None:
@@ -478,6 +487,19 @@ class GeoData:
         if self.clinical is not None:
             clinical_file = os.path.join(folder_path, f"{name}_clinical.csv")
             self.clinical.to_csv(clinical_file)
+
+        if self.dnam is not None:
+            part_pattern = re.compile(
+                rf"{re.escape(name)}_methylation_part[0-9]+\.csv"
+            )
+            with os.scandir(folder_path) as entries:
+                for entry in entries:
+                    if (
+                        part_pattern.fullmatch(entry.name)
+                        and entry.name not in written_methylation_parts
+                        and entry.is_file(follow_symlinks=False)
+                    ):
+                        os.remove(entry.path)
 
     @classmethod
     def load_csv(cls, folder_path, name, series_part="all", validate=True):
