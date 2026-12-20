@@ -48,6 +48,11 @@ def standardize_sex(value: Union[str, int, float, None]) -> Union[int, float]:
             "f": 0,
             "male": 1,
             "m": 1,
+            # same GEO 0/1/2 encoding as the numeric branch above, arriving as
+            # text (e.g. GEO characteristics like "Sex: 1" are parsed as strings)
+            "0": 0,
+            "1": 1,
+            "2": 0,
             "unknown": float("nan"),
             "nan": float("nan"),
             "": float("nan"),

@@ -29,3 +29,11 @@ def test_standardize_sex():
     assert standardize_sex(1) == 1  # male
     assert standardize_sex(2) == 0  # GEO encoding: 2=female
     assert math.isnan(standardize_sex(99))  # unknown numeric
+
+    # Test numeric-coded strings, same as the numeric inputs above but as
+    # text, which is how a GEO characteristics field like "Sex: 1" arrives
+    # after splitting on the colon
+    assert standardize_sex("0") == 0  # female
+    assert standardize_sex("1") == 1  # male
+    assert standardize_sex("2") == 0  # GEO encoding: 2=female
+    assert math.isnan(standardize_sex("99"))  # unknown numeric string
