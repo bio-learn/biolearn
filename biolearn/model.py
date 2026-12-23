@@ -1714,7 +1714,11 @@ class GrimageModel:
                 f"Ensure all samples in methylation matrix have corresponding metadata entries."
             )
 
-        df = geo_data.dnam
+        # Work on a copy of the CpG rows the clock uses, so the rows added below
+        # (Age, Female, Intercept) don't end up in the caller's methylation matrix
+        needed = self.coefficients["var"]
+        needed = needed[needed.isin(geo_data.dnam.index)].unique()
+        df = geo_data.dnam.loc[needed].copy()
 
         # Transposing metadata so that its structure aligns with dnam (columns as samples)
         transposed_metadata = geo_data.metadata.transpose()
