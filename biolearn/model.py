@@ -902,6 +902,23 @@ model_definitions = {
             "transform": lambda x: 1 / (1 + np.exp(-x - 0.072)),
         },
     },
+    "CKD_Jones": {
+        "year": 2024,
+        "species": "Human",
+        "tissue": "Blood",
+        "source": "https://doi.org/10.1038/s41598-024-68470-z",
+        "output": "Chronic Kidney Disease Risk",
+        "model": {
+            "type": "LinearMethylationModel",
+            "file": "CKD_Jones.csv",
+            # Weights are published eGFR EWAS estimates (Table 2). The paper
+            # multiplies the eGFR-weighted sum by -1 so that a higher score
+            # means lower eGFR (higher CKD risk). The paper's subsequent log
+            # transform is not applied: the raw sum can be negative and the
+            # paper does not specify an offset.
+            "transform": lambda sum: -sum,
+        },
+    },
     "DepressionBarbu": {
         "year": 2021,
         "species": "Human",
