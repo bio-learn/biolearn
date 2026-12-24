@@ -20,7 +20,7 @@ dependencies = [
   "appdirs",
   "pyyaml",
   "scipy",
-  "cvxpy",
+  "cvxpy>=1.4",
   "xlrd",
   "openpyxl",
   "matplotlib",
