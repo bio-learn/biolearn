@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import pytest
 from biolearn.util import get_data_file
 from biolearn.model import LinearMethylationModel
@@ -85,3 +87,31 @@ def test_search_by_parameters():
     results = gallery.search(species="Human", tissue="Brain")
     assert len(results) == 1
     assert "SampleModel2" in results
+
+
+def test_imports_without_optional_dependencies():
+    # A plain install has neither torch nor seaborn. Run in a fresh
+    # interpreter because this one has already imported them.
+    code = """
+import sys
+
+class Blocked:
+    def find_spec(self, name, path=None, target=None):
+        if name in ("torch", "seaborn"):
+            raise ModuleNotFoundError(name)
+
+sys.meta_path.insert(0, Blocked())
+from biolearn.data_library import DataLibrary
+from biolearn.model_gallery import ModelGallery
+ModelGallery().get("Horvathv1")
+try:
+    ModelGallery().get("AltumAge")
+except ImportError as e:
+    assert "biolearn[altumage]" in str(e)
+else:
+    raise AssertionError("AltumAge loaded without torch")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
