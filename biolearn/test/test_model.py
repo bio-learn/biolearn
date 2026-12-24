@@ -153,6 +153,15 @@ def test_dunedin_pace_normalization():
     ), "Dataframes are not equal within the given tolerance."
 
 
+def test_deconvolution_proportions_are_not_negative():
+    entry = model.model_definitions["DeconvoluteBlood450K"]
+    deconvolution = model.DeconvolutionModel.from_definition(entry)
+    data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
+    proportions = deconvolution.predict(data)
+    assert (proportions >= 0).all(axis=None)
+    assert np.allclose(proportions.sum(axis=1), 1)
+
+
 # Run the test
 if __name__ == "__main__":
     pytest.main([__file__])

@@ -1408,8 +1408,8 @@ class DeconvolutionModel:
             # proportions (same objective, within 5e-9) without this pin.
             problem.solve(solver=cp.CLARABEL)
 
-            # return result
-            return cell_prop_estimate.value
+            # the solver can return values just below zero
+            return np.clip(cell_prop_estimate.value, 0, 1)
 
         # create copy of methylation matrix
         meth = geo_data.dnam.copy()
