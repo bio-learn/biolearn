@@ -1233,7 +1233,8 @@ class DataSource:
     }
 
     CACHE_CATEGORY = "data_source"
-    CACHE_VERSION = "v2"
+    # Bump when GeoData or a parser changes, or old cached data keeps being used
+    CACHE_VERSION = "v3"
 
     def __init__(self, source_definition, cache=None):
         """
