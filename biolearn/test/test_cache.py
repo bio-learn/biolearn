@@ -176,3 +176,21 @@ def test_versioned_files_not_removed_on_init(tmp_path):
     # Init cache (should *not* delete this file)
     LocalFolderCache(str(cache_dir), max_size_gb=1e-6)
     assert versioned.exists()
+
+
+def _raise_on_unpickle():
+    raise NotImplementedError("written by an incompatible library version")
+
+
+class _Unreadable:
+    def __reduce__(self):
+        return (_raise_on_unpickle, ())
+
+
+def test_unreadable_entry_returns_none(cache):
+    # e.g. a DataFrame pickled by pandas 3 and read by pandas 2
+    cache.store("k", "v", CATEGORY_EXPR, VERSION_V1)
+    (name,) = os.listdir(cache.path)
+    with open(os.path.join(cache.path, name), "wb") as f:
+        pickle.dump(_Unreadable(), f)
+    assert cache.get("k", CATEGORY_EXPR, VERSION_V1) is None

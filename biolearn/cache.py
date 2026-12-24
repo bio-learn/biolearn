@@ -109,7 +109,10 @@ class LocalFolderCache:
         try:
             with open(filepath, "rb") as f:
                 return pickle.load(f)
-        except (pickle.UnpicklingError, EOFError, OSError):
+        except Exception:
+            # Unpickling can raise almost anything, e.g. NotImplementedError
+            # for a DataFrame pickled by a different pandas version. Treat
+            # every unreadable entry as a miss; the next store overwrites it.
             return None
 
     def store(self, key: str, value: Any, category: str, version: str) -> None:
