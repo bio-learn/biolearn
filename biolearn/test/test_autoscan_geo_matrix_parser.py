@@ -80,3 +80,44 @@ def test_metadata_query_http_error_status():
     ):
         with pytest.raises(requests.HTTPError):
             _autoscan_parser()._create_metadata("https://example.org/geo2r")
+
+
+def test_metadata_keys_match_labels_case_insensitively():
+    parser = AutoScanGeoMatrixParser(
+        {
+            "matrix_file": "unused",
+            "metadata_keys_parse": {
+                "Sex": "string",
+                "age": "numeric",
+                "ChIP": "numeric",
+            },
+            "metadata_query": "unused",
+        }
+    )
+    # geo2r returns either a separate tag or a single "label: value" string
+    characteristics = {
+        "GSM1": [
+            {"tag": "Sex", "value": "Female"},
+            {"tag": "age", "value": "8"},
+            {"tag": "ChIP", "value": "6929806004"},
+        ],
+        "GSM2": [
+            {"value": "sex:Male"},
+            {"value": "Age:10"},
+            {"value": "chip:6929806013"},
+        ],
+    }
+    samples = [
+        {
+            "acc": acc,
+            "entity": {"sample": {"channels": [{"characteristics": chars}]}},
+        }
+        for acc, chars in characteristics.items()
+    ]
+
+    metadata = parser._convert_to_metadata_df(parser.metadata_keys, samples)
+
+    assert list(metadata.columns) == ["id", "Sex", "age", "ChIP"]
+    assert metadata["Sex"].tolist() == ["Female", "Male"]
+    assert metadata["age"].tolist() == [8, 10]
+    assert metadata["ChIP"].tolist() == [6929806004, 6929806013]

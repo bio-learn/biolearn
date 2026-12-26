@@ -1069,20 +1069,24 @@ class AutoScanGeoMatrixParser:
 
         for key in metadata_keys:
             parse_type = self.metadata_keys_parse[key]
+            # characteristics labels are lowercased, library keys may not be
+            label = key.lower()
             if parse_type == "sex":
-                cols_data.append(sex_parser(characteristics.get(key)))
+                cols_data.append(sex_parser(characteristics.get(label)))
             elif parse_type == "numeric":
-                if key == "age":
-                    if key in characteristics:
-                        cols_data.append(extract_numeric(characteristics[key]))
+                if label == "age":
+                    if label in characteristics:
+                        cols_data.append(
+                            extract_numeric(characteristics[label])
+                        )
                     else:
                         cols_data.append(extract_informal_age(characteristics))
                 else:
                     cols_data.append(
-                        extract_numeric(characteristics.get(key, ""))
+                        extract_numeric(characteristics.get(label, ""))
                     )
             else:
-                cols_data.append(characteristics.get(key))
+                cols_data.append(characteristics.get(label))
 
         return cols_data
 
