@@ -171,3 +171,20 @@ def test_deconvolution_raises_when_no_site_is_complete():
     data.dnam.iloc[1::2, 1] = float("nan")
     with pytest.raises(ValueError, match="missing in some sample"):
         ModelGallery().get("DeconvoluteBlood450K").predict(data)
+
+
+@pytest.mark.parametrize(
+    "name", ["Horvathv1", "DunedinPACE", "GrimAgeV2", "DeconvoluteBlood450K"]
+)
+def test_failed_sample_does_not_change_other_results(name):
+    data = _sample_data()
+    failed, *good = data.dnam.columns
+    clock = ModelGallery().get(name)
+    alone = GeoData(data.metadata.loc[good], dnam=data.dnam[good])
+    # AgeAccelGrim is relative to a line fitted through every sample
+    expected = clock.predict(alone).drop(
+        columns="AgeAccelGrim", errors="ignore"
+    )
+    data.dnam[failed] = float("nan")
+    result = clock.predict(data).loc[good, expected.columns]
+    pd.testing.assert_frame_equal(result, expected, rtol=0, atol=1e-6)

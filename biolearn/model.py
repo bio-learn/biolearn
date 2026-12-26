@@ -1385,6 +1385,9 @@ class DeconvolutionModel:
         # outputs:
         # cell_prop_estimate.value: ndarray vector of estimated cell type proportions
         def solve_qp(meth_vector, deconv_reference):
+            if pd.isna(meth_vector).any():
+                return np.full(deconv_reference.shape[1], np.nan)
+
             # define cell proportion variable being solved for
             cell_prop_estimate = cp.Variable(deconv_reference.shape[1])
 
@@ -1421,8 +1424,9 @@ class DeconvolutionModel:
                 "WARNING: methylation data contains missing values. Rows with missing values will be removed"
             )
 
-        # omit rows with missing values
-        meth = meth.dropna()
+        # omit rows with missing values, not counting samples without data
+        measured = meth.notna()
+        meth = meth[measured.loc[:, measured.any()].all(axis=1)]
         if meth.empty:
             raise ValueError(
                 "Every CpG site this model needs is missing in some sample. "

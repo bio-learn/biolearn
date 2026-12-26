@@ -99,8 +99,10 @@ def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     Raises:
         ValueError: If certain required CpG sites are missing from both the dataset and the cpg_source.
     """
-    # Filter out rows below the threshold
-    mask_above_threshold = dnam.notna().mean(axis=1) >= threshold
+    # Filter out rows below the threshold, not counting samples without data
+    measured = dnam.notna()
+    measured = measured.loc[:, measured.any()]
+    mask_above_threshold = measured.mean(axis=1) >= threshold
     dnam_filtered = dnam[mask_above_threshold]
 
     # Impute remaining rows using impute_from_average
