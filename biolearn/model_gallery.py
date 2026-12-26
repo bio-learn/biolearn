@@ -17,7 +17,7 @@ from biolearn.model import (
 )
 from biolearn.imputation import (
     checked_hybrid_impute,
-    impute_from_average,
+    checked_impute_from_average,
     impute_with_center,
 )
 from biolearn.util import get_data_file
@@ -106,7 +106,7 @@ class ModelGallery:
         elif imputation_method == "averaging":
             return ImputationDecorator(
                 model_instance,
-                lambda dnam, cpgs: impute_from_average(dnam, cpgs),
+                checked_impute_from_average,
             )
         elif imputation_method == "dunedin":
             # DunedinPACE method

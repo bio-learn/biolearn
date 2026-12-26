@@ -98,6 +98,12 @@ def impute_from_average(dnam, cpgs_to_impute=None):
     return dnam_copy
 
 
+def checked_impute_from_average(dnam, required_cpgs):
+    """impute_from_average for models, see checked_hybrid_impute."""
+    check_coverage(dnam, required_cpgs)
+    return impute_from_average(dnam, required_cpgs)
+
+
 def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     """
     Imputes missing values in a DNA methylation dataset based on a threshold. Sites with data below the threshold are replaced from an external source, while others are imputed using the average of existing values.
