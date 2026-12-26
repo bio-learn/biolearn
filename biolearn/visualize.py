@@ -93,8 +93,9 @@ def compute_age_group_stats(datasets, cpg_site, age_bins=5):
         group_data = combined_data[combined_data["age_group"] == age_group]
 
         # Separate data by sex within the age group
-        male_data = group_data[group_data["sex"] == "2"]["methylation"]
-        female_data = group_data[group_data["sex"] == "1"]["methylation"]
+        # Biolearn standard: 0 for female, 1 for male (see metadata.py)
+        male_data = group_data[group_data["sex"] == 1]["methylation"]
+        female_data = group_data[group_data["sex"] == 0]["methylation"]
 
         # Calculate statistics
         stats_row = {
@@ -562,12 +563,12 @@ def get_predictions(models, data):
     """
     all_results = []
     for model in models:
-        # Generate predictions for the dataset
-        results = model.predict(data)
-        name = model.details["name"]
-        # Validate that model metadata contains a 'name'
+        # Validate that model metadata contains a 'name' before predicting
         if "name" not in model.details:
             raise ValueError("Model metadata must contain a 'name'.")
+        name = model.details["name"]
+        # Generate predictions for the dataset
+        results = model.predict(data)
         # Rename prediction column to include the model name
         results.rename(
             columns={"Predicted": f"{name}_Predicted"}, inplace=True
