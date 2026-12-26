@@ -1,9 +1,10 @@
+import warnings
 import pandas as pd
 from biolearn.util import get_data_file
 
 
 def check_coverage(dnam, required_cpgs):
-    """Raise if the data has nothing a model can use.
+    """Raise if the data has nothing a model can use, warn if it has little.
 
     Filled gaps look like real data, so without this every sample would get
     the same normal-looking result.
@@ -27,6 +28,20 @@ def check_coverage(dnam, required_cpgs):
     coverage = measured.notna().sum() / len(required_cpgs)
     if not coverage.any():
         raise ValueError("The CpG sites this model needs have no values.")
+
+    # Same limit as the original DunedinPACE code
+    low = coverage[coverage < 0.8].sort_values()
+    if len(low):
+        names = ", ".join(map(str, low.index[:3]))
+        warnings.warn(
+            f"{len(low)} of {len(coverage)} samples have less than 80% of the "
+            f"{len(required_cpgs)} CpG sites this model needs. The lowest has "
+            f"{int(low.iloc[0] * 100)}% ({names}{', ...' * (len(low) > 3)}). "
+            "Missing sites are filled in or skipped, so treat these results "
+            "with caution. If only a few samples are affected, leave them out, "
+            "since they can distort the others.",
+            stacklevel=2,
+        )
 
 
 def impute_from_standard(dnam, cpg_source, cpgs_to_impute=None):

@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import warnings
 import pandas as pd
 import pytest
 from biolearn.data_library import GeoData
@@ -188,3 +189,14 @@ def test_failed_sample_does_not_change_other_results(name):
     data.dnam[failed] = float("nan")
     result = clock.predict(data).loc[good, expected.columns]
     pd.testing.assert_frame_equal(result, expected, rtol=0, atol=1e-6)
+
+
+def test_warns_about_samples_with_too_little_data():
+    data = _sample_data()
+    clock = ModelGallery().get("Horvathv1")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        clock.predict(data)
+    data.dnam.iloc[:, 0] = float("nan")
+    with pytest.warns(UserWarning, match="1 of 4 samples .* lowest has 0%"):
+        clock.predict(data)
