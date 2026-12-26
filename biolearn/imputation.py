@@ -2,6 +2,33 @@ import pandas as pd
 from biolearn.util import get_data_file
 
 
+def check_coverage(dnam, required_cpgs):
+    """Raise if the data has nothing a model can use.
+
+    Filled gaps look like real data, so without this every sample would get
+    the same normal-looking result.
+    """
+    if not len(required_cpgs):
+        return
+    measured = dnam[dnam.index.isin(required_cpgs)]
+    if not len(measured):
+        raise ValueError(
+            f"The data has none of the {len(required_cpgs)} CpG sites this "
+            "model needs. Row names should be CpG sites such as cg00075967. "
+            "If those are your columns, transpose the table. If they look "
+            "like cg00075967_TC21 (EPIC v2), GeoData.from_methylation_matrix "
+            "fixes them. Otherwise, your array may not measure these sites."
+        )
+    if measured.index.has_duplicates:
+        raise ValueError(
+            "Some CpG sites are on more than one row. "
+            "GeoData.from_methylation_matrix averages them."
+        )
+    coverage = measured.notna().sum() / len(required_cpgs)
+    if not coverage.any():
+        raise ValueError("The CpG sites this model needs have no values.")
+
+
 def impute_from_standard(dnam, cpg_source, cpgs_to_impute=None):
     """
     Impute all missing values in a DNA methylation dataset using the reference values from an external dataset.
@@ -105,6 +132,12 @@ def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     df_filled = pd.concat([df_filled, missing_cpgs_df])
 
     return df_filled.sort_index()
+
+
+def checked_hybrid_impute(dnam, cpg_source, required_cpgs):
+    """hybrid_impute for models, which need some of their sites to be measured."""
+    check_coverage(dnam, required_cpgs)
+    return hybrid_impute(dnam, cpg_source, required_cpgs)
 
 
 def impute_with_center(dnam, center, required_cpgs):

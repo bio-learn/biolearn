@@ -1,8 +1,10 @@
 import subprocess
 import sys
+import pandas as pd
 import pytest
-from biolearn.util import get_data_file
-from biolearn.model import LinearMethylationModel
+from biolearn.data_library import GeoData
+from biolearn.util import get_data_file, get_test_data_file
+from biolearn.model import LinearMethylationModel, model_definitions
 from biolearn.model_gallery import ModelGallery
 
 
@@ -115,3 +117,57 @@ else:
         [sys.executable, "-c", code], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+def _sample_data():
+    data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
+    samples = data.dnam.columns[:4]
+    return GeoData(data.metadata.loc[samples], dnam=data.dnam[samples])
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        name
+        for name, definition in model_definitions.items()
+        if definition["model"]["type"]
+        not in (
+            "HurdleAPIModel",
+            "LinearMultipartProteomicModel",
+            "LinearTranscriptomicModel",
+            "SexEstimationModel",
+        )
+    ],
+)
+def test_data_without_the_clocks_cpgs_raises(name):
+    data = GeoData(
+        pd.DataFrame({"age": [30.0], "sex": [0]}, index=["s1"]),
+        dnam=pd.DataFrame({"s1": [0.5]}, index=["not_a_cpg"]),
+    )
+    with pytest.raises(ValueError, match="CpG"):
+        ModelGallery().get(name).predict(data)
+
+
+@pytest.mark.parametrize("name", ["Horvathv1", "DeconvoluteBlood450K"])
+def test_cpgs_without_values_raise(name):
+    data = _sample_data()
+    data.dnam[:] = float("nan")
+    with pytest.raises(ValueError, match="have no values"):
+        ModelGallery().get(name).predict(data)
+
+
+def test_repeated_cpgs_raise():
+    data = _sample_data()
+    clock = ModelGallery().get("Horvathv1")
+    repeated = data.dnam.loc[clock.methylation_sites()[:5]]
+    data.dnam = pd.concat([data.dnam, repeated])
+    with pytest.raises(ValueError, match="more than one row"):
+        clock.predict(data)
+
+
+def test_deconvolution_raises_when_no_site_is_complete():
+    data = _sample_data()
+    data.dnam.iloc[::2, 0] = float("nan")
+    data.dnam.iloc[1::2, 1] = float("nan")
+    with pytest.raises(ValueError, match="missing in some sample"):
+        ModelGallery().get("DeconvoluteBlood450K").predict(data)

@@ -21,6 +21,7 @@ from typing import Optional, Dict, Any, Union
 
 from biolearn.data_library import GeoData
 from biolearn.dunedin_pace import dunedin_pace_normalization
+from biolearn.imputation import check_coverage
 from biolearn.util import get_data_file
 
 
@@ -1411,8 +1412,8 @@ class DeconvolutionModel:
             # the solver can return values just below zero
             return np.clip(cell_prop_estimate.value, 0, 1)
 
-        # create copy of methylation matrix
-        meth = geo_data.dnam.copy()
+        check_coverage(geo_data.dnam, self.reference.index)
+        meth = geo_data.dnam[geo_data.dnam.index.isin(self.reference.index)]
 
         # check if missing values are present in methylation matrix
         if any(meth.isna().values.flatten()):
@@ -1421,7 +1422,13 @@ class DeconvolutionModel:
             )
 
         # omit rows with missing values
-        meth.dropna(inplace=True)
+        meth = meth.dropna()
+        if meth.empty:
+            raise ValueError(
+                "Every CpG site this model needs is missing in some sample. "
+                "Leave out samples with many gaps, then fill the rest, for "
+                'example with imputation_method="averaging".'
+            )
 
         # filter methylation array and reference to include only shared CpGs
         intersecting_cpgs = meth.index.intersection(self.reference.index)
@@ -2304,8 +2311,9 @@ class GPAgeModel:
         return cls(model_def["file"], model_def["sites"])
 
     def predict(self, geo_data):
-        self._load_model()
         dnam = geo_data.dnam
+        check_coverage(dnam, self._sites)
+        self._load_model()
         methylation_data = pd.DataFrame(
             np.nan, index=dnam.columns, columns=self._sites
         )
