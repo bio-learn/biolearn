@@ -136,7 +136,6 @@ def _sample_data():
             "HurdleAPIModel",
             "LinearMultipartProteomicModel",
             "LinearTranscriptomicModel",
-            "SexEstimationModel",
         )
     ],
 )
@@ -149,7 +148,9 @@ def test_data_without_the_clocks_cpgs_raises(name):
         ModelGallery().get(name).predict(data)
 
 
-@pytest.mark.parametrize("name", ["Horvathv1", "DeconvoluteBlood450K"])
+@pytest.mark.parametrize(
+    "name", ["Horvathv1", "DeconvoluteBlood450K", "DownSyndrome"]
+)
 def test_cpgs_without_values_raise(name):
     data = _sample_data()
     data.dnam[:] = float("nan")
@@ -199,4 +200,47 @@ def test_warns_about_samples_with_too_little_data():
         clock.predict(data)
     data.dnam.iloc[:, 0] = float("nan")
     with pytest.warns(UserWarning, match="1 of 4 samples .* lowest has 0%"):
+        clock.predict(data)
+
+
+def _sex_data():
+    data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
+    clock = ModelGallery().get("SexEstimation")
+    y = data.dnam.index.isin(
+        clock.coefficients.index[clock.coefficients["CHR"] == "Y"]
+    )
+    return data, clock, y
+
+
+def test_sex_estimation_raises_without_y_sites():
+    data, clock, y = _sex_data()
+    data.dnam = data.dnam[~y]
+    with pytest.raises(ValueError, match="no values for Y chromosome"):
+        clock.predict(data)
+
+
+def test_sex_estimation_when_y_sites_are_blank_for_women():
+    data, clock, y = _sex_data()
+    data.dnam.loc[y, data.metadata.index[data.metadata["sex"] == 0]] = None
+    expected = data.metadata["sex"].map({0: "Female", 1: "Male"})
+    result = clock.predict(data)["predicted_sex"]
+    assert (result == expected[result.index]).all()
+
+
+@pytest.mark.parametrize("blank", ["X", "Y", "all"])
+def test_sex_estimation_gives_no_answer_without_enough_data(blank):
+    data, clock, _ = _sex_data()
+    chromosome = clock.coefficients["CHR"].reindex(data.dnam.index)
+    man = data.metadata.index[data.metadata["sex"] == 1][0]
+    data.dnam.loc[(chromosome == blank) | (blank == "all"), man] = None
+    with pytest.warns(UserWarning, match=f"No sex for 1 of 10 .*{man}"):
+        result = clock.predict(data)["predicted_sex"]
+    assert result.index[result.isna()].tolist() == [man]
+
+
+def test_sex_estimation_raises_with_only_x_and_y_sites():
+    data, clock, _ = _sex_data()
+    chromosome = clock.coefficients["CHR"].reindex(data.dnam.index)
+    data.dnam = data.dnam[chromosome.isin(["X", "Y"])]
+    with pytest.raises(ValueError, match="other chromosomes"):
         clock.predict(data)

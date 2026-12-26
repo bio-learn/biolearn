@@ -602,7 +602,7 @@ model_definitions = {
         "model": {
             "type": "SexEstimationModel",
             "file": "estimateSex.csv",
-            "default_imputation": "averaging",
+            "default_imputation": "none",
         },
     },
     "EpiTOC1": {
@@ -1939,6 +1939,20 @@ class SexEstimationModel:
 
     def predict(self, geo_data):
         dnam_data = geo_data.dnam
+        check_coverage(dnam_data, self.coefficients.index)
+        # Without X or Y sites, every sample would look female
+        for chromosome in ["X", "Y"]:
+            sites = self.coefficients.index[
+                self.coefficients["pca"] == chromosome
+            ]
+            if dnam_data[dnam_data.index.isin(sites)].isna().all(axis=None):
+                raise ValueError(
+                    f"The data has no values for {chromosome} chromosome CpG "
+                    "sites, so sex can't be estimated. Some arrays don't "
+                    "measure them, and they are often removed before data is "
+                    "shared."
+                )
+
         # Find the common probes between the reference and the input data
         common_probes = dnam_data.index.intersection(self.coefficients.index)
         reference = self.coefficients.loc[common_probes]
@@ -1948,6 +1962,11 @@ class SexEstimationModel:
         autosomes = reference.loc[~reference["CHR"].isin(["X", "Y"])].index
         d_mean = dnam_data.loc[autosomes].mean(axis=0, skipna=True)
         d_std = dnam_data.loc[autosomes].std(axis=0, skipna=True)
+        if d_std.isna().all():
+            raise ValueError(
+                "Sex is estimated by comparing X and Y with the other "
+                "chromosomes, and the data has no values for those."
+            )
 
         # Normalize the data using Z-score normalization
         z_data = (
@@ -1978,6 +1997,23 @@ class SexEstimationModel:
             (pred_df["X"] < 0) & (pred_df["Y"] < 0), "predicted_sex"
         ] = "45,XO"
 
+        # No answer without most X sites. Y sites may be blank if X looks female,
+        # since some tools blank them for women.
+        measured = dnam_data.notna().groupby(reference["pca"]).mean()
+        unsure = (measured.loc["X"] < 0.6) | (
+            (measured.loc["Y"] < 0.6) & (pred_df["X"] < 0)
+        )
+        unsure = unsure | d_std.isna()
+        if unsure.any():
+            pred_df[unsure] = np.nan
+            names = pred_df.index[unsure]
+            more = ", ..." if len(names) > 3 else ""
+            warnings.warn(
+                f"No sex for {len(names)} of {len(unsure)} samples, because "
+                "too few of their X or Y sites have values "
+                f"({', '.join(map(str, names[:3]))}{more}).",
+                stacklevel=2,
+            )
         return pred_df
 
     def methylation_sites(self):
