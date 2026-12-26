@@ -2,6 +2,6 @@
 
 # Quickstart
 
-```{eval-rst}
-.. include:: ../README.rst
+```{include} ../README.md
+:heading-offset: 1
 ```
