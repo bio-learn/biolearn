@@ -945,6 +945,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "TranscriptomicPrediction.csv",
+            "default_imputation": "none",
             "preprocess": lambda rna_data: preprocess_rna(
                 map_ensembl_to_gene(rna_data)
             ),
@@ -1109,6 +1110,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "Pasta.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum * -4.76348378687217
             - 0.0502893445253186 * -4.76348378687217,
@@ -1127,6 +1129,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "REG.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum + 140.272578432562,
         },
