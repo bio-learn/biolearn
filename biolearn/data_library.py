@@ -53,99 +53,98 @@ parsers = {
 }
 
 
-def build_column_mapping(matrix_file_path, from_key_line, to_key_line):
-    # Use the key line for the mapping
-    mapping_df = pd.read_table(
-        matrix_file_path,
-        index_col=0,
-        skiprows=lambda x: x != from_key_line - 1 and x != to_key_line - 1,
-    )
-    column_mapping = mapping_df.to_dict("records")[0]
-
-    # Reverse the mapping if needed as key is based on first line loaded
-    reverse_mapping = to_key_line < from_key_line
-    if reverse_mapping:
-        column_mapping = {v: k for k, v in column_mapping.items()}
-    return column_mapping
+def open_series_matrix(path):
+    """Open a GEO series matrix from a URL or a file as text."""
+    path = cached_download(str(path))
+    opener = gzip.open if path.lower().endswith(".gz") else open
+    return opener(path, "rt", encoding="utf-8", errors="replace")
 
 
-def map_and_prune_columns(data, column_mapping):
-    data = data.rename(columns=column_mapping)
-    data = data[
-        [col for col in data.columns if col in column_mapping.values()]
-    ]
-    return data
+class GeoSeriesMatrix:
+    """The sample information at the top of a GEO series matrix.
 
-
-def _characteristics_by_label(metadata_file, id_row):
-    """Each sample's !Sample_characteristics_ch1 values, keyed by label.
-
-    GEO rows are ragged when samples carry different characteristics, so a
-    label is not always on the same row for every sample.
+    Everything is found by its label. Line numbers change when GEO updates a
+    file, and a label can be on different rows for different samples.
     """
-    # The characteristics sit within a few hundred lines of the id row
-    rows = pd.read_table(
-        metadata_file,
-        index_col=0,
-        header=None,
-        dtype=str,
-        skiprows=lambda x: x < id_row - 1,
-        nrows=500,
-    )
-    ids = rows.iloc[0]
-    chars = rows[rows.index == "!Sample_characteristics_ch1"]
-    return {
-        ids[col]: {
-            v.split(":", 1)[0].strip().lower(): v
-            for v in chars[col].dropna()
-            if ":" in v
-        }
-        for col in chars.columns
-    }
 
+    def __init__(self, lines):
+        """Read ``lines`` up to the start of the data table."""
+        self.tags = {}
+        rows = []
+        for line in lines:
+            tag, *values = [v.strip().strip('"') for v in line.split("\t")]
+            if tag == "!series_matrix_table_begin":
+                break
+            if tag == "!Sample_characteristics_ch1":
+                rows.append(values)
+            else:
+                self.tags.setdefault(tag, values)
+        if "!Sample_geo_accession" not in self.tags:
+            raise ValueError("This is not a GEO series matrix file")
+        self.sample_ids = self.tags["!Sample_geo_accession"]
+        self.characteristics = [{} for _ in self.sample_ids]
+        for row in rows:
+            for sample, value in zip(self.characteristics, row):
+                label, colon, _ = value.partition(":")
+                if colon:
+                    sample.setdefault(label.strip().lower(), []).append(value)
 
-def load_geo_metadata(metadata_file, filekey, id_row):
-    """Load metadata fields from a GEO series matrix.
+    def values(self, field):
+        """Each sample's value for a metadata field, None where it has none.
 
-    A field is read from a fixed ``row``, or, if it has a ``key`` (a label,
-    or a list of labels), from whichever characteristics row holds that label
-    for each sample.
-    """
-    keyed = {k: v for k, v in filekey.items() if "key" in v}
-    load_list = [
-        (key, filekey[key]["row"] - 1)
-        for key in filekey.keys()
-        if key not in keyed
-    ]
-    load_list.sort(key=lambda x: x[1])
-    load_rows = [x[1] for x in load_list]
-    column_names = [x[0] for x in load_list]
-    metadata = pd.read_table(
-        metadata_file,
-        index_col=0,
-        skiprows=lambda x: x != id_row - 1 and x not in load_rows,
-    )
-    metadata.index = column_names
-    metadata = metadata.transpose()
-    metadata.index.name = "id"
-    if keyed:
-        chars = _characteristics_by_label(metadata_file, id_row)
-        for col, spec in keyed.items():
-            labels = spec["key"]
-            labels = [labels] if isinstance(labels, str) else labels
-            labels = [label.lower() for label in labels]
-            metadata[col] = [
-                next(
-                    (chars[i][l] for l in labels if l in chars.get(i, {})),
-                    None,
-                )
-                for i in metadata.index
+        A field names a characteristic with ``key`` (a label, or several to
+        try in order) or another sample row with ``tag``.
+        """
+        if "tag" in field:
+            values = self.tags.get(field["tag"], [])
+        elif "key" not in field:
+            raise ValueError(
+                f"{field} needs a key: the label GEO puts before the value"
+            )
+        else:
+            keys = field["key"]
+            keys = [keys] if isinstance(keys, str) else keys
+            found = [
+                next((c[k.lower()] for k in keys if k.lower() in c), [None])
+                for c in self.characteristics
             ]
-    for col in metadata.columns:
-        parser_name = filekey[col]["parse"]
-        parser = parsers[parser_name]
-        metadata[col] = metadata[col].apply(parser)
-    return metadata
+            if any(len(set(f)) > 1 for f in found):
+                raise ValueError(f"A sample has more than one {keys[0]!r}")
+            values = [f[0] for f in found]
+        if not any(values):
+            raise ValueError(
+                f"The GEO file has no {field.get('key', field.get('tag'))!r}"
+            )
+        return values
+
+
+def load_geo_metadata(header, fields):
+    return pd.DataFrame(
+        {
+            name: [parsers[field["parse"]](v) for v in header.values(field)]
+            for name, field in fields.items()
+        },
+        index=pd.Index(header.sample_ids, name="id"),
+    )
+
+
+def rename_to_sample_ids(data, header, key_tag=None):
+    """Rename the data columns to GEO sample ids and drop other columns.
+
+    ``key_tag`` is the sample row that holds the column names. Without it,
+    the columns must be in the order of the samples.
+    """
+    names = header.values({"tag": key_tag}) if key_tag else data.columns
+    if len(set(names)) != len(header.sample_ids):
+        raise ValueError(
+            f"{len(set(names))} different column names can't be matched to "
+            f"{len(header.sample_ids)} samples"
+        )
+    ids = dict(zip(names, header.sample_ids))
+    data = data[[c for c in data.columns if c in ids]].rename(columns=ids)
+    if data.shape[1] == 0:
+        raise ValueError("No column in the matrix file matches a sample")
+    return data
 
 
 class QualityReport:
@@ -658,10 +657,20 @@ class JenAgeCustomParser:
     def __init__(self, data):
         self.data = data
 
+    def _ages(self, url):
+        """The age for each sample title."""
+        with open_series_matrix(url) as f:
+            header = GeoSeriesMatrix(f)
+        # Age is in a 5 year range so we add 2 to the low number to get closer to the average
+        ages = [
+            int(extract_numeric(parse_after_colon(v))) + 2
+            for v in header.values({"key": "age"})
+        ]
+        return pd.Series(ages, header.tags["!Sample_title"], name="age")
+
     def parse(self, _):
         # Load up part 1
         jen1_meta_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE103nnn/GSE103232/matrix/GSE103232_series_matrix.txt.gz"
-        jen1_meta = pd.read_table(jen1_meta_url, index_col=0, skiprows=32)
         jen1_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE103nnn/GSE103232/suppl/GSE103232%5Fhs%5Fblood%5Fbatch2%5Fcounts%5Frpkm.xls.gz"
         with gzip.open(cached_download(jen1_url)) as f:
             jen1 = pd.read_excel(
@@ -673,14 +682,12 @@ class JenAgeCustomParser:
         )
         jen1 = jen1[jen1.sum(1) > 0].T
 
-        # Age is in a 5 year range so we add 2 to the low number to get closer to the average
-        age = jen1_meta.iloc[8].str[5:7].astype(int) + 2
+        age = self._ages(jen1_meta_url)
         age.index = age.index.str[-3:]
-        jen1 = jen1.join(age.rename("age"))
+        jen1 = jen1.join(age)
 
         # Download and read the metadata for jen2
         jen2_meta_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE75nnn/GSE75337/matrix/GSE75337_series_matrix.txt.gz"
-        jen2_meta = pd.read_table(jen2_meta_url, index_col=0, skiprows=34)
 
         # Load up part 2
         jen2_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE75nnn/GSE75337/suppl/GSE75337%5Fcounts%5FRPKMs.xls.gz"
@@ -696,10 +703,8 @@ class JenAgeCustomParser:
         jen2 = jen2[[c for c in jen2.columns if "blood" in c]]
         jen2 = jen2[jen2.sum(1) > 0].T
 
-        # Age is in a 5 year range so we add 2 to the low number to get closer to the average
-        age2 = jen2_meta.iloc[8].str[5:7].astype(int) + 2
         jen2 = jen2.merge(
-            age2.rename("age"), left_index=True, right_index=True
+            self._ages(jen2_meta_url), left_index=True, right_index=True
         )
 
         # Build GeoData
@@ -711,12 +716,9 @@ class JenAgeCustomParser:
 
 class ChallengeDataParser:
     def __init__(self, data):
-        if data.get("id-row") is None:
-            raise ValueError("Parser not valid: missing id-row")
-        self.id_row = data.get("id-row")
         self.metadata = data.get("metadata")
         self.matrix_file = data.get("matrix-file")
-        self.matrix_file_key_line = data.get("matrix-file-key-line")
+        self.matrix_file_key_tag = data.get("matrix-file-key-tag")
         self.data_type = data.get("data-type")
         self.protein_matrix_url = "https://storage.googleapis.com/boa-challenge-2024/challenge_alamar_data.csv"
         self.metadata_url = "https://storage.googleapis.com/boa-challenge-2024/challenge_proteomic_metadata.csv"
@@ -725,12 +727,13 @@ class ChallengeDataParser:
     def parse(self, file_path):
         print("Note: This dataset will take a few minutes to load")
         # Load methylation data and metadata from GEO
-        metadata = load_geo_metadata(file_path, self.metadata, self.id_row)
-        dnam_data = pd.read_csv(self.matrix_file, index_col=0)
-        column_mapping = build_column_mapping(
-            file_path, self.matrix_file_key_line, self.id_row
+        with open_series_matrix(file_path) as f:
+            header = GeoSeriesMatrix(f)
+        metadata = load_geo_metadata(header, self.metadata)
+        dnam_data = pd.read_csv(cached_download(self.matrix_file), index_col=0)
+        fixed_dnam = rename_to_sample_ids(
+            dnam_data, header, self.matrix_file_key_tag
         )
-        fixed_dnam = map_and_prune_columns(dnam_data, column_mapping)
         geodata = GeoData.from_methylation_matrix(fixed_dnam)
         geodata.metadata = metadata
 
@@ -964,30 +967,31 @@ class GeoMatrixParser:
     seperators = {"space": " ", "comma": ",", "tab": "\t"}
 
     def __init__(self, data):
-        if data.get("id-row") is None:
-            raise ValueError("Parser not valid: missing id-row")
-        self.id_row = data.get("id-row")
+        if "matrix-file-key-line" in data:
+            raise ValueError(
+                "Parser not valid: use matrix-file-key-tag, the name of the "
+                "row with the column names, instead of matrix-file-key-line"
+            )
         self.metadata = data.get("metadata")
-        self.matrix_start = data.get("matrix-start")
         self.matrix_file = data.get("matrix-file")
         self.matrix_file_seperator = self.seperators.get(
             data.get("matrix-file-seperator")
         )
-        self.matrix_file_key_line = data.get("matrix-file-key-line")
+        self.matrix_file_key_tag = data.get("matrix-file-key-tag")
         self.matrix_file_format = data.get("matrix-file-format")
         self.data_type = data.get("data-type")
 
     def parse(self, file_path):
-        metadata = load_geo_metadata(file_path, self.metadata, self.id_row)
-        if self.matrix_start:
-            matrix_data = pd.read_table(
-                file_path, index_col=0, skiprows=self.matrix_start - 1
-            )
-            matrix_data = matrix_data.drop(
-                ["!series_matrix_table_end"], axis=0
-            )
-            matrix_data.index.name = "id"
-        elif self.matrix_file:
+        with open_series_matrix(file_path) as f:
+            header = GeoSeriesMatrix(f)
+            metadata = load_geo_metadata(header, self.metadata)
+            if not self.matrix_file:
+                matrix_data = pd.read_table(f, index_col=0)
+                matrix_data = matrix_data.drop(
+                    ["!series_matrix_table_end"], axis=0
+                )
+                matrix_data.index.name = "id"
+        if self.matrix_file:
             matrix_file_path = cached_download(self.matrix_file)
             print(
                 "Note: This dataset will take a few minutes to load and may fail if you have insufficient memory"
@@ -1004,65 +1008,22 @@ class GeoMatrixParser:
                 pval_df = pval_df.map(lambda x: np.nan if x > 0.05 else 0)
                 # NaN values in pval_df will cause corresponding values in methylation_df to be NaN
                 matrix_data = reading_df + pval_df.values
-                matrix_data = self._remap_and_prune_columns(
-                    matrix_data, file_path
-                )
 
             elif self.matrix_file_format == "standard":
                 matrix_data = df
-                matrix_data = self._remap_and_prune_columns(
-                    matrix_data, file_path
-                )
 
             else:
                 raise ValueError(
                     f"Unsupported matrix file format: {self.matrix_file_format}"
                 )
+            matrix_data = rename_to_sample_ids(
+                matrix_data, header, self.matrix_file_key_tag
+            )
 
         if self.data_type == "rna":
             return GeoData(metadata, rna=matrix_data)
         else:
             return GeoData(metadata, dnam=matrix_data)
-
-    def _remap_and_prune_columns(self, data, matrix_file_path):
-        if self.matrix_file_key_line is None:
-            # No key line for mapping so assume the ordering is sufficient
-            header_row = pd.read_table(
-                matrix_file_path,
-                index_col=0,
-                header=None,
-                skiprows=lambda x: x != self.id_row - 1,
-                nrows=1,
-            )
-            column_mapping = dict(zip(data.columns, header_row.iloc[0]))
-        else:
-            # Use the key line for the mapping
-            mapping_df = pd.read_table(
-                matrix_file_path,
-                index_col=0,
-                skiprows=lambda x: x != self.id_row - 1
-                and x != self.matrix_file_key_line - 1,
-            )
-            column_mapping = mapping_df.to_dict("records")[0]
-
-            # Reverse the mapping if needed as key is based on first line loaded
-            reverse_mapping = self.id_row < self.matrix_file_key_line
-            if reverse_mapping:
-                column_mapping = {v: k for k, v in column_mapping.items()}
-
-        data = data.rename(columns=column_mapping)
-        data = data[
-            [col for col in data.columns if col in column_mapping.values()]
-        ]
-        return data
-
-    def _metadata_load_list(self):
-        load_list = [
-            (key, self.metadata[key]["row"] - 1)
-            for key in self.metadata.keys()
-        ]
-        load_list.sort(key=lambda x: x[1])
-        return load_list
 
 
 class AutoScanGeoMatrixParser:
@@ -1298,7 +1259,7 @@ class DataSource:
 
     CACHE_CATEGORY = "data_source"
     # Bump when GeoData or a parser changes, or old cached data keeps being used
-    CACHE_VERSION = "v5"
+    CACHE_VERSION = "v6"
 
     def __init__(self, source_definition, cache=None):
         """
@@ -1461,7 +1422,7 @@ class DataLibrary:
         Args:
             library_file (str): The file path of the library file to load data sources from.
         """
-        with open(library_file, "r") as f:
+        with open(library_file, "r", encoding="utf-8") as f:
             data_sources = self._parse_library_file(f)
             self.sources.extend(data_sources)
 
