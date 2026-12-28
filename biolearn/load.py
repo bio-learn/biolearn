@@ -59,8 +59,9 @@ def load_fhs():
     Returns
     -------
     pandas.DataFrame
-        Each row represents an individual; columns are ``age``, ``sex``,
-        ``glucose`` (mmol/L), ``is_dead``, ``months_until_death``.
+        Each row represents an individual; columns are ``age``, ``sex`` (1
+        for male, 2 for female), ``glucose`` (mmol/L), ``is_dead``,
+        ``months_until_death``.
     """
     df = _load_fhs_raw()
     # standardize glucose units
@@ -115,7 +116,8 @@ def load_nhanes(year):
     Returns
     -------
     df: Pandas.Dataframe
-        A pandas dataframe where each row represents an individual and each column represents a measurement about that individual
+        A pandas dataframe where each row represents an individual and each column represents a measurement about that individual.
+        Sex keeps the NHANES codes: 1 for male and 2 for female.
     """
     cbc_sub = [
         "LBXRDW",

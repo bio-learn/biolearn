@@ -376,7 +376,9 @@ class GeoData:
 
         Splits ``df`` into a metadata frame (age, sex, mortality fields) and a
         clinical frame (everything else). Both keep the standard tabular
-        orientation: one row per sample, one column per field.
+        orientation: one row per sample, one column per field. Sex becomes
+        0 for female, 1 for male and NaN for unknown, also when ``df`` uses
+        1 for male and 2 for female.
 
         Parameters
         ----------
@@ -397,6 +399,8 @@ class GeoData:
         from biolearn.clinical.convert import convert_units, validate_ranges
 
         df = df.copy()
+        if "sex" in df:
+            df["sex"] = df["sex"].apply(sex_parser)
 
         # Separate metadata columns from biomarker columns
         metadata_cols = ["age", "sex", "is_dead", "months_until_death"]
@@ -1238,7 +1242,7 @@ class DataSource:
 
     CACHE_CATEGORY = "data_source"
     # Bump when GeoData or a parser changes, or old cached data keeps being used
-    CACHE_VERSION = "v3"
+    CACHE_VERSION = "v4"
 
     def __init__(self, source_definition, cache=None):
         """
