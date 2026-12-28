@@ -30,6 +30,7 @@ def test_nhanes_2010_via_datalibrary_returns_clinical_layer():
     assert geo.clinical is not None
     # Samples-as-rows orientation: each row is a participant
     assert "age" in geo.metadata.columns
+    assert set(geo.metadata["sex"]) == {0, 1}
     # Biomarkers live as columns on the clinical frame
     assert "glucose" in geo.clinical.columns
 
@@ -40,6 +41,7 @@ def test_fhs_via_datalibrary_applies_fhs_unit_conversion():
     assert isinstance(geo, GeoData)
     assert geo.clinical is not None
     assert "glucose" in geo.clinical.columns
+    assert set(geo.metadata["sex"]) == {0, 1}
 
     # Raw FHS glucose is mg/dL (~70-200). After the fhs preset converts to
     # canonical mmol/L the median should be in the typical 4-12 range.
