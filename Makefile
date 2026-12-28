@@ -41,10 +41,10 @@ publish:
 	$(HATCH) publish
 
 test-code:
-	$(PYTEST) --pyargs biolearn --cov=biolearn $(if $(strip $(FILENAME)), -k $(FILENAME))
+	$(PYTEST) --pyargs biolearn tests --cov=biolearn $(if $(strip $(FILENAME)), -k $(FILENAME))
 
 test-coverage:
 	rm -rf coverage .coverage
-	$(PYTEST) --pyargs biolearn --showlocals --cov=biolearn --cov-report=html:coverage
+	$(PYTEST) --pyargs biolearn tests --showlocals --cov=biolearn --cov-report=html:coverage
 
 test: generate-test-data test-code
