@@ -31,16 +31,24 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "License :: OSI Approved",
-  "Programming Language :: C",
   "Programming Language :: Python",
   "Topic :: Software Development",
   "Topic :: Scientific/Engineering",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
 
 dynamic = ["version"]
+
+[project.urls]
+Documentation = "https://bio-learn.github.io/"
+Source = "https://github.com/bio-learn/biolearn"
+Issues = "https://github.com/bio-learn/biolearn/issues"
+Discord = "https://discord.gg/wZH85WRTxN"
 
 [project.optional-dependencies]
 # For running unit and docstring tests

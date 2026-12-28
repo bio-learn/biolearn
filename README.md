@@ -3,7 +3,7 @@
 Biolearn enables easy and versatile analyses of biomarkers of aging data. It provides tools to easily load data from publicly available sources like the
 [Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/), [National Health and Nutrition Examination Survey](https://www.cdc.gov/nchs/nhanes/index.htm),
 and the [Framingham Heart Study](https://www.framinghamheartstudy.org/). Biolearn also contains reference implementations for common aging clocks such as the
-Horvath clock, DunedinPACE and many others that can easily be run in only a few lines of code. You can read more about it in our [paper](https://www.biorxiv.org/content/10.1101/2023.12.02.569722v2).
+Horvath clock, DunedinPACE and many others that can easily be run in only a few lines of code. You can read more about it in our [paper](https://doi.org/10.1038/s43587-025-00987-y).
 
 > **Warning:** This is a prerelease version of the biolearn library. There may be bugs and interfaces are subject to change.
 
