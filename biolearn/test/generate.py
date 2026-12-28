@@ -80,7 +80,7 @@ if not is_file_valid(data_file_path, expected_hash):
     dnam = (
         loaded_data.dnam.transpose().head(10).transpose()
     )  # Transpose and limit to 10 items
-    dnam.to_csv(data_file_path)
+    dnam.to_csv(data_file_path, lineterminator="\n")
 
     print("Verifying new DNAm data file")
     if not is_file_valid(data_file_path, expected_hash):

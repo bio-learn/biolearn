@@ -1,6 +1,47 @@
+import warnings
 import pandas as pd
-import torch
 from biolearn.util import get_data_file
+
+
+def check_coverage(dnam, required_cpgs):
+    """Raise if the data has nothing a model can use, warn if it has little.
+
+    Filled gaps look like real data, so without this every sample would get
+    the same normal-looking result.
+    """
+    if not len(required_cpgs):
+        return
+    measured = dnam[dnam.index.isin(required_cpgs)]
+    if not len(measured):
+        raise ValueError(
+            f"The data has none of the {len(required_cpgs)} CpG sites this "
+            "model needs. Row names should be CpG sites such as cg00075967. "
+            "If those are your columns, transpose the table. If they look "
+            "like cg00075967_TC21 (EPIC v2), GeoData.from_methylation_matrix "
+            "fixes them. Otherwise, your array may not measure these sites."
+        )
+    if measured.index.has_duplicates:
+        raise ValueError(
+            "Some CpG sites are on more than one row. "
+            "GeoData.from_methylation_matrix averages them."
+        )
+    coverage = measured.notna().sum() / len(required_cpgs)
+    if not coverage.any():
+        raise ValueError("The CpG sites this model needs have no values.")
+
+    # Same limit as the original DunedinPACE code
+    low = coverage[coverage < 0.8].sort_values()
+    if len(low):
+        names = ", ".join(map(str, low.index[:3]))
+        warnings.warn(
+            f"{len(low)} of {len(coverage)} samples have less than 80% of the "
+            f"{len(required_cpgs)} CpG sites this model needs. The lowest has "
+            f"{int(low.iloc[0] * 100)}% ({names}{', ...' * (len(low) > 3)}). "
+            "Missing sites are filled in or skipped, so treat these results "
+            "with caution. If only a few samples are affected, leave them out, "
+            "since they can distort the others.",
+            stacklevel=2,
+        )
 
 
 def impute_from_standard(dnam, cpg_source, cpgs_to_impute=None):
@@ -57,6 +98,12 @@ def impute_from_average(dnam, cpgs_to_impute=None):
     return dnam_copy
 
 
+def checked_impute_from_average(dnam, required_cpgs):
+    """impute_from_average for models, see checked_hybrid_impute."""
+    check_coverage(dnam, required_cpgs)
+    return impute_from_average(dnam, required_cpgs)
+
+
 def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     """
     Imputes missing values in a DNA methylation dataset based on a threshold. Sites with data below the threshold are replaced from an external source, while others are imputed using the average of existing values.
@@ -73,8 +120,10 @@ def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     Raises:
         ValueError: If certain required CpG sites are missing from both the dataset and the cpg_source.
     """
-    # Filter out rows below the threshold
-    mask_above_threshold = dnam.notna().mean(axis=1) >= threshold
+    # Filter out rows below the threshold, not counting samples without data
+    measured = dnam.notna()
+    measured = measured.loc[:, measured.any()]
+    mask_above_threshold = measured.mean(axis=1) >= threshold
     dnam_filtered = dnam[mask_above_threshold]
 
     # Impute remaining rows using impute_from_average
@@ -108,6 +157,12 @@ def hybrid_impute(dnam, cpg_source, required_cpgs, threshold=0.8):
     return df_filled.sort_index()
 
 
+def checked_hybrid_impute(dnam, cpg_source, required_cpgs):
+    """hybrid_impute for models, which need some of their sites to be measured."""
+    check_coverage(dnam, required_cpgs)
+    return hybrid_impute(dnam, cpg_source, required_cpgs)
+
+
 def impute_with_center(dnam, center, required_cpgs):
     """
     Imputes missing CpG sites using the center reference values.
@@ -120,8 +175,11 @@ def impute_with_center(dnam, center, required_cpgs):
     Returns:
         DataFrame: The DNA methylation data with missing CpG sites imputed.
     """
-    # Convert center to a pandas Series if it's a tensor
-    if isinstance(center, torch.Tensor):
+    # Convert center to a pandas Series if it's a tensor. Checked by what
+    # it isn't rather than isinstance(center, torch.Tensor), so this file
+    # doesn't need torch installed: the only two callers ever pass either
+    # a pandas Series already, or an AltumAgeModel.center torch Tensor.
+    if not isinstance(center, pd.Series):
         center = pd.Series(center.numpy(), index=required_cpgs)
 
     # Debug: Check the input data

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-from biolearn.imputation import hybrid_impute
+from biolearn.imputation import checked_hybrid_impute
 from biolearn.util import get_data_file
 
 
@@ -99,4 +99,6 @@ def dunedin_pace_preprocess_data(betas, means, proportionOfProbesRequired=0.8):
     desired_labels = gold_standard_probes
     existing_labels = betas.index.intersection(desired_labels)
     betas_mat = betas.loc[existing_labels]
-    return hybrid_impute(betas_mat, means["mean"], gold_standard_probes)
+    return checked_hybrid_impute(
+        betas_mat, means["mean"], gold_standard_probes
+    )
