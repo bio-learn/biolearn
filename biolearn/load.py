@@ -21,7 +21,7 @@ def _load_fhs_raw():
     """
     public_link = "https://raw.githubusercontent.com/singator/bdah/master/data/frmgham2.csv"
     df = pd.read_csv(
-        public_link,
+        cached_download(public_link),
         index_col=0,
         usecols=[
             "RANDID",
