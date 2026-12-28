@@ -1,3 +1,5 @@
+import gzip
+import json
 import os
 import cvxpy as cp
 import numpy as np
@@ -11,7 +13,9 @@ try:
     _TORCH_AVAILABLE = True
 except ImportError:
     _TORCH_AVAILABLE = False
+from scipy.linalg import solve
 from scipy.optimize import minimize_scalar
+from sklearn.gaussian_process.kernels import RBF
 from sklearn.linear_model import LinearRegression
 import requests
 import io
@@ -2328,22 +2332,25 @@ class GPAgeModel:
     def __init__(self, model_file, sites):
         self.model_file = model_file
         self._sites = sites
-        self._model = None
-        self._training_means = None
+        self._weights = None
 
     def _load_model(self):
-        if self._model is not None:
+        if self._weights is not None:
             return
-        try:
-            import GPy
-        except ImportError:
-            raise ImportError(
-                "GPy is required for GP-age models. "
-                "Install with: pip install biolearn[gpage]"
-            )
-        model_path = get_data_file(self.model_file)
-        self._model = GPy.models.GPRegression.load_model(model_path)
-        self._training_means = np.mean(self._model.X, axis=0)
+        # A saved GPy model: training data, RBF kernel and noise. Dividing by
+        # the kernel variance doesn't change the predictions.
+        with gzip.open(get_data_file(self.model_file)) as f:
+            saved = json.load(f)
+        self._training_data = np.array(saved["X"])
+        self._kernel = RBF(saved["kernel"]["lengthscale"][0])
+        covariance = self._kernel(self._training_data)
+        covariance[np.diag_indices_from(covariance)] += (
+            saved["likelihood"]["variance"][0] / saved["kernel"]["variance"][0]
+        )
+        self._training_means = self._training_data.mean(axis=0)
+        self._weights = solve(
+            covariance, saved["Y"], assume_a="pos", overwrite_a=True
+        )
 
     @classmethod
     def from_definition(cls, clock_definition):
@@ -2364,7 +2371,7 @@ class GPAgeModel:
         if np.isnan(X).any():
             for i, mean_val in enumerate(self._training_means):
                 X[np.isnan(X[:, i]), i] = mean_val
-        predictions = self._model.predict(X)[0].squeeze()
+        predictions = self._kernel(X, self._training_data) @ self._weights
         return pd.DataFrame(
             predictions, index=dnam.columns, columns=["Predicted"]
         )
