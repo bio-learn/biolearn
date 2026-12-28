@@ -1,4 +1,5 @@
 import math
+import numpy as np
 from biolearn.metadata import sex_to_numeric, numeric_to_sex, standardize_sex
 
 def test_sex_numeric_map():
@@ -29,3 +30,11 @@ def test_standardize_sex():
     assert standardize_sex(1) == 1  # male
     assert standardize_sex(2) == 0  # GEO encoding: 2=female
     assert math.isnan(standardize_sex(99))  # unknown numeric
+
+    # Numeric text, which is how a GEO field like "Sex: 1" arrives
+    assert standardize_sex("0") == 0  # female
+    assert standardize_sex("1") == 1  # male
+    assert standardize_sex("2") == 0  # GEO encoding: 2=female
+    assert math.isnan(standardize_sex("99"))  # unknown numeric string
+    assert standardize_sex("2.0") == 0
+    assert standardize_sex(np.int64(2)) == 0
