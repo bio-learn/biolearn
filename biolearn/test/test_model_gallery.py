@@ -244,3 +244,20 @@ def test_sex_estimation_raises_with_only_x_and_y_sites():
     data.dnam = data.dnam[chromosome.isin(["X", "Y"])]
     with pytest.raises(ValueError, match="other chromosomes"):
         clock.predict(data)
+
+
+TRANSCRIPTOMIC_MODELS = [
+    name
+    for name, definition in model_definitions.items()
+    if definition["model"]["type"] == "LinearTranscriptomicModel"
+]
+
+
+@pytest.mark.parametrize("name", TRANSCRIPTOMIC_MODELS)
+def test_transcriptomic_models_work_with_default_imputation(name):
+    # The default imputation fills in CpG sites, which transcriptomic models
+    # don't have, so get() without arguments must not add it.
+    rna = pd.DataFrame({"s1": [1.0], "s2": [2.0]}, index=["ENSG00000000003"])
+    data = GeoData(pd.DataFrame(index=["s1", "s2"]), rna=rna)
+    result = ModelGallery().get(name).predict(data)
+    assert list(result.index) == ["s1", "s2"]
