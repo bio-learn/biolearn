@@ -132,3 +132,9 @@ def test_does_not_mutate_input():
     phenotypic_age(df)
 
     pd.testing.assert_frame_equal(df, original)
+
+
+def test_missing_or_zero_c_reactive_protein_gives_no_age():
+    df = pd.DataFrame([TYPICAL] * 3)
+    df["c_reactive_protein"] = [0.08, 0, np.nan]
+    assert phenotypic_age(df).isna().tolist() == [False, True, True]
