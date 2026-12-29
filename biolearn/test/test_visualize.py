@@ -1,4 +1,8 @@
 import pandas as pd
+import pytest
+
+pytest.importorskip("seaborn")  # comes with biolearn[plotting]
+
 from biolearn.data_library import GeoData
 from biolearn.visualize import compute_age_group_stats
 
