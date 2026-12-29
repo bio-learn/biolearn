@@ -2,6 +2,7 @@ import pytest
 from math import isclose
 import pandas as pd
 from collections import defaultdict
+from unittest.mock import patch
 import numpy as np
 from biolearn import model
 from biolearn.util import (
@@ -157,6 +158,24 @@ def test_dunedin_pace_normalization():
     assert (
         total_mismatches == 0
     ), "Dataframes are not equal within the given tolerance."
+
+
+def test_miage_optimize_sample_solves_once():
+    # minimize_scalar's "bounded" method has no initial guess, only the
+    # bounds, so a loop that reruns it under different "starting points"
+    # solves the exact same problem every time. _optimize_sample should call
+    # it once per sample instead of repeating the identical solve.
+    entry = model.model_definitions["MiAge"]
+    miage = model.MiAgeModel.from_definition(entry)
+    beta_values = np.linspace(0.2, 0.8, len(miage.cpg_sites))
+
+    with patch(
+        "biolearn.model.minimize_scalar", wraps=model.minimize_scalar
+    ) as mock_minimize_scalar:
+        result = miage._optimize_sample(beta_values)
+
+    assert mock_minimize_scalar.call_count == 1
+    assert np.isfinite(result)
 
 
 def test_deconvolution_proportions_are_not_negative():
