@@ -2464,22 +2464,19 @@ class MiAgeModel:
                 (c_valid + b_valid ** (n - 1) * d_valid - beta_valid) ** 2
             )
 
-        # Use multiple starting points for robustness
-        best_result = None
-        best_fun = np.inf
+        # minimize_scalar's "bounded" method (Brent's method restricted to an
+        # interval) takes no initial guess, only the bounds below, so looping
+        # over different "starting points" called the exact same solve four
+        # times and always kept the first result. One call already searches
+        # the whole (10, 10000) range.
+        result = minimize_scalar(
+            objective,
+            bounds=(10, 10000),
+            method="bounded",
+            options={"xatol": 1e-8},
+        )
 
-        for start in [100, 500, 1000, 2000]:
-            result = minimize_scalar(
-                objective,
-                bounds=(10, 10000),
-                method="bounded",
-                options={"xatol": 1e-8},
-            )
-            if result.fun < best_fun:
-                best_fun = result.fun
-                best_result = result
-
-        return best_result.x
+        return result.x
 
     def predict(self, geo_data):
         """
