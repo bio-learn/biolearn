@@ -83,8 +83,7 @@ def _characteristics_by_label(metadata_file, id_row):
     GEO rows are ragged when samples carry different characteristics, so a
     label is not always on the same row for every sample.
     """
-    # ponytail: the characteristics sit within a few hundred lines of the id
-    # row in every GEO series matrix; read further if one ever does not.
+    # The characteristics sit within a few hundred lines of the id row
     rows = pd.read_table(
         metadata_file,
         index_col=0,
@@ -1299,7 +1298,7 @@ class DataSource:
 
     CACHE_CATEGORY = "data_source"
     # Bump when GeoData or a parser changes, or old cached data keeps being used
-    CACHE_VERSION = "v4"
+    CACHE_VERSION = "v5"
 
     def __init__(self, source_definition, cache=None):
         """
