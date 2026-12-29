@@ -2,11 +2,10 @@ import yaml
 import pandas as pd
 import numpy as np
 import re
-import requests
 import gzip
-import shutil
 import os
 import math
+import warnings
 import matplotlib.pyplot as plt
 
 
@@ -37,13 +36,6 @@ def extract_numeric(s):
         return None
     match = re.search(r"(\d+(\.\d+)?)", s)
     return float(match.group(1)) if match else None
-
-
-def extract_informal_age(char):
-    if "age (yrs)" in char:
-        return extract_numeric(char["age (yrs)"])
-
-    return None
 
 
 parsers = {
@@ -253,7 +245,6 @@ class GeoData:
 
     def _validate_metadata_omics_consistency(self):
         """Validate that metadata exists for all omics samples and vice versa."""
-        import warnings
 
         omics_samples = set()
         omics_types = []
@@ -1027,173 +1018,52 @@ class GeoMatrixParser:
 
 
 class AutoScanGeoMatrixParser:
-    """
-    Retrieve Series Metadata via geo2r API
+    """Parser for the generated entries in geo_autoscan_library.yaml.
 
-    When dealing with a large number of geo series data, instead of downloading the matrix file for each series to read metadata information, we can reduce the time spent generating the library.yaml by using the geo2r API to obtain metadata during data loading.
+    Sample information and methylation data both come from the GEO series
+    matrix. ``metadata_keys_parse`` maps each GEO label to a parser name.
     """
+
+    # Other labels GEO submitters use for the same field
+    other_labels = {"age": ["age (yrs)", "age (years)"]}
 
     def __init__(self, data) -> None:
-        self._check_keys_exist(
-            data, ["matrix_file", "metadata_keys_parse", "metadata_query"]
-        )
-        self.matrix_file = data["matrix_file"]
-        self.metadata_keys_parse = data["metadata_keys_parse"]
-        self.metadata_keys = list(self.metadata_keys_parse.keys())
-        self.metadata_query_url = data["metadata_query"]
-
-    def _check_keys_exist(self, data, keys: list[str]):
-        for key in keys:
+        for key in ["matrix_file", "metadata_keys_parse"]:
             if key not in data:
                 raise ValueError(f"Parser not valid: missing {key}")
-
-    def _create_metadata(self, metadata_query_url):
-        response = requests.get(metadata_query_url)
-        response.raise_for_status()
-        try:
-            json_data = response.json()
-        except ValueError as e:
-            # NCBI serves an HTML CAPTCHA page when it blocks automated requests
-            raise ValueError(
-                f"GEO metadata query did not return JSON: {metadata_query_url}. "
-                "NCBI may be blocking automated requests."
-            ) from e
-        smaples = [item for item in json_data["GeoMetaData"]]
-        return self._convert_to_metadata_df(self.metadata_keys, smaples)
-
-    def _map_characteristics_to_dict(self, sample):
-        def extract_key(item):
-            if "tag" in item:
-                return item["tag"]
-            else:
-                return item["value"].split(":")[0]
-
-        def extract_value(item):
-            if "tag" in item:
-                return item["value"]
-            else:
-                return item["value"].split(":")[1]
-
-        characteristics = sample["entity"]["sample"]["channels"][0][
-            "characteristics"
-        ]
-
-        return {
-            extract_key(char).lower(): extract_value(char)
-            for char in characteristics
+        self.matrix_file = data["matrix_file"]
+        self.fields = {
+            name: {
+                "key": [name, *self.other_labels.get(name.lower(), [])],
+                "parse": parse,
+            }
+            for name, parse in data["metadata_keys_parse"].items()
         }
 
-    def _convert_characteristics_to_df_cols_data(self, metadata_keys, item):
-        cols_data = []
-
-        characteristics = self._map_characteristics_to_dict(item)
-
-        for key in metadata_keys:
-            parse_type = self.metadata_keys_parse[key]
-            # characteristics labels are lowercased, library keys may not be
-            label = key.lower()
-            if parse_type == "sex":
-                cols_data.append(sex_parser(characteristics.get(label)))
-            elif parse_type == "numeric":
-                if label == "age":
-                    if label in characteristics:
-                        cols_data.append(
-                            extract_numeric(characteristics[label])
-                        )
-                    else:
-                        cols_data.append(extract_informal_age(characteristics))
-                else:
-                    cols_data.append(
-                        extract_numeric(characteristics.get(label, ""))
-                    )
-            else:
-                cols_data.append(characteristics.get(label))
-
-        return cols_data
-
-    def _convert_to_metadata_df(self, metadata_keys, samples):
-        data = {
-            sample["acc"]: self._convert_characteristics_to_df_cols_data(
-                metadata_keys, sample
-            )
-            for sample in samples
-        }
-
-        df = pd.DataFrame(data).transpose()
-        df = df.reset_index(drop=False)
-        columns = ["id"]
-        columns.extend(metadata_keys)
-        df.columns = columns
-        return df
-
-    def _get_matrix_file_size_from_url(self, url):
-        try:
-            response = requests.head(url)
-            response.raise_for_status()
-
-            content_length = response.headers.get("Content-Length")
-
-            if content_length is None:
-                print("Content-Length header is not present.")
-                return None
-
-            file_size = int(content_length)
-            return file_size
-
-        except requests.RequestException as e:
-            print(f"HTTP request failed: {e}")
-            return None
-
-    def _create_matrix(self, matrix_file):
-        matrix_file_path = cached_download(matrix_file)
-
-        row_num = self._get_matrix_table_row_num(matrix_file_path)
-
-        matrix_data = pd.read_table(
-            matrix_file_path, index_col=0, skiprows=row_num
-        )
-        matrix_data = matrix_data.drop(["!series_matrix_table_end"], axis=0)
-        matrix_data.index.name = "id"
-
-        return matrix_data
-
-    def _ungzip_file(self, matrix_file, output_file):
-        with gzip.open(matrix_file, "rb") as f_in:
-            with open(output_file, "wb") as f_out:
-                shutil.copyfileobj(f_in, f_out)
-
-    def _find_matrix_table_begin_line_num(self, matrix_file):
-        with open(matrix_file, "r", encoding="utf-8") as file:
-            for line_number, line in enumerate(file, start=1):
-                if "!series_matrix_table_begin" in line:
-                    return line_number
-        return -1
-
-    def _get_matrix_table_row_num(self, matrix_file):
-        output_file = f"{matrix_file}.txt"
-        try:
-            self._ungzip_file(matrix_file, output_file)
-            line_num = self._find_matrix_table_begin_line_num(output_file)
-        finally:
-            if os.path.exists(output_file):
-                os.remove(output_file)
-
-        return line_num
+    def _read_metadata(self, header):
+        # The entries are generated, so some labels are missing from the file or
+        # have two values for a sample. Leave those columns empty instead of
+        # failing the whole load.
+        found = {}
+        for name, field in self.fields.items():
+            try:
+                header.values(field)
+                found[name] = field
+            except ValueError as e:
+                warnings.warn(f"Leaving {name!r} empty: {e}")
+        metadata = load_geo_metadata(header, found)
+        return metadata.reindex(columns=list(self.fields))
 
     def parse(self, _):
-        """
-        Parse metadata and matrix data for a geo series.
+        with open_series_matrix(self.matrix_file) as f:
+            header = GeoSeriesMatrix(f)
+            matrix = pd.read_table(f, index_col=0)
+        matrix = matrix.drop(["!series_matrix_table_end"], axis=0)
+        matrix.index.name = "id"
+        if matrix.empty:
+            raise NoMatrixDataError(f"{self.matrix_file} has no matrix data")
 
-        This function retrieves metadata and matrix data, raising an error if the matrix is empty or None.
-        """
-        metadata = self._create_metadata(self.metadata_query_url)
-        matrix = self._create_matrix(self.matrix_file)
-        if matrix is None or matrix.empty:
-            raise NoMatrixDataError(
-                f"Series {metadata['id']} has no matrix data"
-            )
-
-        return GeoData(metadata, matrix)
+        return GeoData(self._read_metadata(header), matrix)
 
 
 class NoMatrixDataError(Exception):
@@ -1259,7 +1129,7 @@ class DataSource:
 
     CACHE_CATEGORY = "data_source"
     # Bump when GeoData or a parser changes, or old cached data keeps being used
-    CACHE_VERSION = "v6"
+    CACHE_VERSION = "v7"
 
     def __init__(self, source_definition, cache=None):
         """

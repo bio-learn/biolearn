@@ -30,7 +30,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       location: string
       tumor subgroup: string
@@ -318,7 +318,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       disease state: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE220511&platform=GPL21145
@@ -420,7 +420,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE235717&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE235nnn/GSE235717/matrix/GSE235717_series_matrix.txt.gz
 - id: GSE217733
@@ -752,7 +752,7 @@ items:
       ChIP: string
       array: string
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       ethnicity: string
       tissue: string
@@ -1321,7 +1321,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       diagnosis: string
-      Sex: string
+      sex: sex
       age: numeric
       race: string
       hispanic: string
@@ -1442,7 +1442,7 @@ items:
     metadata_keys_parse:
       cell type: string
       disease: string
-      Sex: string
+      sex: sex
       age: numeric
       ancestry: string
       sledai score: string
@@ -1856,7 +1856,7 @@ items:
       tissue: string
       setd2: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE206049&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE206nnn/GSE206049/matrix/GSE206049_series_matrix.txt.gz
 - id: GSE149747
@@ -2344,7 +2344,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       clinical evolution: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE199591&platform=GPL21145
@@ -2867,7 +2867,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       clincal phenotype: string
-      Sex: string
+      sex: sex
       age: numeric
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE180119&platform=GPL21145
@@ -2949,7 +2949,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       bmi: string
       adenoma: string
       race: string
@@ -3456,7 +3456,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       location: string
       tumor subgroup: string
@@ -3694,7 +3694,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       smoking: string
       phenotype: string
@@ -3833,7 +3833,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       zygosity: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE161041&platform=GPL13534
@@ -3963,7 +3963,7 @@ items:
       participant_id: string
       sample_id: string
       collaborator_participant_id: string
-      Sex: string
+      sex: sex
       autolysis_score: string
       tissue: string
       age: string
@@ -4137,7 +4137,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       group: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE199747&platform=GPL21145
@@ -4356,7 +4356,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       sample type: string
       disease state: string
@@ -4615,7 +4615,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       disease: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE202296&platform=GPL21145
@@ -5211,7 +5211,7 @@ items:
     metadata_keys_parse:
       donor: string
       age: numeric
-      Sex: string
+      sex: sex
       diagnosis baseline: string
       prognosis: string
       das28: string
@@ -5256,7 +5256,7 @@ items:
     metadata_keys_parse:
       donor: string
       age: string
-      Sex: string
+      sex: sex
       condition: string
       tissue: string
       cell type: string
@@ -5901,7 +5901,7 @@ items:
       rebound: string
       time: string
       individual: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE185391&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE185nnn/GSE185391/matrix/GSE185391-GPL21145_series_matrix.txt.gz
@@ -5942,7 +5942,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       disease state: string
       tissue type: string
@@ -6046,7 +6046,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       cell type: string
       condition: string
       populationdoublinglevel: string
@@ -6292,7 +6292,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       origin: string
       location: string
@@ -6367,7 +6367,7 @@ items:
       donor: string
       region: string
       age: numeric
-      Sex: string
+      sex: sex
       diagnosis: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE191200&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE191nnn/GSE191200/matrix/GSE191200_series_matrix.txt.gz
@@ -7080,7 +7080,7 @@ items:
     metadata_keys_parse:
       donor id: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE184269&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184269/matrix/GSE184269_series_matrix.txt.gz
 - id: GSE186782
@@ -7428,7 +7428,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: string
-      Sex: string
+      sex: sex
       histology: string
       localization: string
       resection: string
@@ -7612,7 +7612,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       disease: string
-      Sex: string
+      sex: sex
       Stage: string
       grade: string
       age: numeric
@@ -7843,7 +7843,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       disease state: string
       age: numeric
       bmi: string
@@ -8137,7 +8137,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       tender joints: string
       swollen joints: string
       esr: string
@@ -8362,7 +8362,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       race: string
       death: string
@@ -8459,7 +8459,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       duplicate_id: string
-      Sex: string
+      sex: sex
       age: numeric
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE174422&platform=GPL13534
@@ -8667,7 +8667,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       race/ethnicity: string
       batch: string
@@ -8850,7 +8850,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       phenotype: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE152026&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE152nnn/GSE152026/matrix/GSE152026_series_matrix.txt.gz
@@ -9809,7 +9809,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       consensus_diagnosis: string
       status: string
       age: numeric
@@ -10138,7 +10138,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       training status: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE85311&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE85nnn/GSE85311/matrix/GSE85311_series_matrix.txt.gz
@@ -11125,7 +11125,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE151617&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE151nnn/GSE151617/matrix/GSE151617_series_matrix.txt.gz
@@ -11158,7 +11158,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       sample/tissue type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE151604&platform=GPL21145
@@ -11192,7 +11192,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: string
       cell type: string
       passage: string
@@ -11228,7 +11228,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       cell type: string
       passage: string
@@ -11263,7 +11263,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: string
       cell type: string
       passage: string
@@ -11298,7 +11298,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       sample type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE151600&platform=GPL21145
@@ -11839,7 +11839,7 @@ items:
       methylationplatenumber: string
       selfreportedrace: string
       gestationalage_birth: string
-      Sex: string
+      sex: sex
       samplecollectionsite: string
       ancestry_pc1: string
       ancestry_pc2: string
@@ -11933,7 +11933,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE151407&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE151nnn/GSE151407/matrix/GSE151407_series_matrix.txt.gz
 - id: GSE131013
@@ -12241,7 +12241,7 @@ items:
       treatment: string
       asthma: string
       age: numeric
-      Sex: string
+      sex: sex
       imputedsmoking: string
       race: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE146376&platform=GPL21145
@@ -12410,7 +12410,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       sample type: string
-      Sex: string
+      sex: sex
       age: numeric
       condition: string
       brain bank: string
@@ -12746,7 +12746,7 @@ items:
       condition: string
       status: string
       age: numeric
-      Sex: string
+      sex: sex
       smoking: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE103027&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE103nnn/GSE103027/matrix/GSE103027_series_matrix.txt.gz
@@ -12876,7 +12876,7 @@ items:
       subject status: string
       subject id: string
       age: numeric
-      Sex: string
+      sex: sex
       cell type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE123367&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE123nnn/GSE123367/matrix/GSE123367_series_matrix.txt.gz
@@ -12933,7 +12933,7 @@ items:
     metadata_keys_parse:
       responder: string
       baseline_k: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE143307&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE143nnn/GSE143307/matrix/GSE143307_series_matrix.txt.gz
@@ -13884,7 +13884,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       sofa: string
-      Sex: string
+      sex: sex
       age: numeric
       donor: string
       batch: string
@@ -14319,7 +14319,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       hiv: string
       smoking: string
@@ -15044,7 +15044,7 @@ items:
       tissue: string
       sampleID: string
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       tissuebank: string
       pmi: string
@@ -15316,7 +15316,7 @@ items:
       education level: string
       history of myocardial infarction: string
       age: numeric
-      Sex: string
+      sex: sex
       snp based principle component 1: string
       snp based principle component 2: string
       cellcount-cd8t: string
@@ -15620,7 +15620,7 @@ items:
     metadata_keys_parse:
       diagnosis: string
       age: numeric
-      Sex: string
+      sex: sex
       tissue: string
       cellcount-cd8t: string
       cellcount-cd4t: string
@@ -15764,7 +15764,7 @@ items:
     metadata_keys_parse:
       cell type: string
       disease status: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE124565&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE124nnn/GSE124565/matrix/GSE124565_series_matrix.txt.gz
@@ -16082,7 +16082,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       ChIP: string
       position: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE121633&platform=GPL13534
@@ -16553,7 +16553,7 @@ items:
       tissue: string
       disease: string
       age: string
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE107038&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE107nnn/GSE107038/matrix/GSE107038_series_matrix.txt.gz
 - id: GSE87095
@@ -17173,7 +17173,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       ethnicity: string
       age: numeric
       tissue: string
@@ -18683,7 +18683,7 @@ items:
       cell type: string
       age: string
       race: string
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE74609&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE74nnn/GSE74609/matrix/GSE74609_series_matrix.txt.gz
 - id: GSE75196
@@ -19583,7 +19583,7 @@ items:
       organismpart: string
       diseasestaging: string
       individual: string
-      Sex: string
+      sex: sex
       age: numeric
       sample_name: string
       external id: string
@@ -19683,7 +19683,7 @@ items:
     metadata_keys_parse:
       age: numeric
       joint: string
-      Sex: string
+      sex: sex
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE63106&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE63nnn/GSE63106/matrix/GSE63106_series_matrix.txt.gz
@@ -20137,7 +20137,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       dna methylation-predicted age: string
       cd8 t cells: string
@@ -21279,7 +21279,7 @@ items:
       pathologic t staging: string
       disease staging: string
       pathologic n staging: string
-      Sex: string
+      sex: sex
       organism part: string
       sample: string
       disease state: string
@@ -21322,7 +21322,7 @@ items:
       pathologic t staging: string
       disease staging: string
       pathologic n staging: string
-      Sex: string
+      sex: sex
       sample: string
       histologic type: string
       organism part: string
@@ -21360,7 +21360,7 @@ items:
       disease state: string
       age: numeric
       disease staging: string
-      Sex: string
+      sex: sex
       organism part: string
       sample name: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE68751&platform=GPL8490
@@ -21504,7 +21504,7 @@ items:
       patient_id1: string
       patient_id: string
       analysis batch: string
-      Sex: string
+      sex: sex
       race: string
       age: numeric
       disease state: string
@@ -21652,7 +21652,7 @@ items:
       tumor type: string
       age: numeric
       histology: string
-      Sex: string
+      sex: sex
       death: string
       subgroup: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE63669&platform=GPL13534
@@ -22025,7 +22025,7 @@ items:
     metadata_keys_parse:
       tissue: string
       age: numeric
-      Sex: string
+      sex: sex
       dnamage: string
       ageaccelerationdsvscontrols: string
       ageaccelerationdsvscontrolsincrbm: string
@@ -22297,7 +22297,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: string
       cell type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE55111&platform=GPL13534
@@ -22495,7 +22495,7 @@ items:
       cell line: string
       histology: string
       age: numeric
-      Sex: string
+      sex: sex
       tumor origin: string
       emt state: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE63940&platform=GPL8490
@@ -22717,7 +22717,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       subjectid: string
-      Sex: string
+      sex: sex
       age: numeric
       dnamage: string
       ageaccelerationresidual: string
@@ -22766,7 +22766,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       subjectid: string
-      Sex: string
+      sex: sex
       age: numeric
       dnamage: string
       ageaccelerationresidualbasedontrainingandtestdata: string
@@ -22819,7 +22819,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       subjectid: string
-      Sex: string
+      sex: sex
       age: numeric
       dnamage: string
       ageaccelerationresidual: string
@@ -24045,7 +24045,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       cell type: string
@@ -24755,7 +24755,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       pathological diagnosis: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE43091&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE43nnn/GSE43091/matrix/GSE43091_series_matrix.txt.gz
@@ -24824,7 +24824,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       tissue: string
       brain region: string
       age: numeric
@@ -25059,7 +25059,7 @@ items:
     metadata_keys_parse:
       tissue: string
       aud status: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE49393&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE49nnn/GSE49393/matrix/GSE49393_series_matrix.txt.gz
@@ -26507,7 +26507,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       diagnosis: string
-      Sex: string
+      sex: sex
       race: string
       age: numeric
       pmi: string
@@ -27015,7 +27015,7 @@ items:
     platform: GPL8490
     metadata_keys_parse:
       type 2 diabetes status: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE38291&platform=GPL8490
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE38nnn/GSE38291/matrix/GSE38291_series_matrix.txt.gz
@@ -30098,7 +30098,7 @@ items:
     platform: GPL33022
     metadata_keys_parse:
       disease state: string
-      Sex: string
+      sex: sex
       age: numeric
       material_type: string
       tumor_site: string
@@ -30646,7 +30646,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       methylation cluster: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE230168&platform=GPL21145
@@ -30742,7 +30742,7 @@ items:
       cell type: string
       disease: string
       age: numeric
-      Sex: string
+      sex: sex
       race/ethnicity: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE198972&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE198nnn/GSE198972/matrix/GSE198972_series_matrix.txt.gz
@@ -30830,7 +30830,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       who grade: string
       reoperation: string
@@ -31710,7 +31710,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       cohort: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE222595&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE222nnn/GSE222595/matrix/GSE222595-GPL21145_series_matrix.txt.gz
@@ -32027,7 +32027,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       cell type: string
-      Sex: string
+      sex: sex
       age: numeric
       ela status: string
       session: string
@@ -32395,7 +32395,7 @@ items:
       material: string
       array type: string
       age: numeric
-      Sex: string
+      sex: sex
       clinical nf1 syndrome: string
       initial histological diagnosis: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE216262&platform=GPL21145
@@ -32595,7 +32595,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       incoming diagnosis: string
       tumor location: string
@@ -32645,7 +32645,7 @@ items:
       tissue: string
       cell type: string
       age: numeric
-      Sex: string
+      sex: sex
       ID: string
       infection: string
       disease state: string
@@ -33116,7 +33116,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       study: string
       smoking_status: string
@@ -33363,7 +33363,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       type: string
-      Sex: string
+      sex: sex
       age: numeric
       size: string
       eor: string
@@ -33462,7 +33462,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: string
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE220932&platform=GPL21145
@@ -33522,7 +33522,7 @@ items:
       subject_id: string
       year: string
       age: numeric
-      Sex: string
+      sex: sex
       total_cholesterol: string
       triglyceride: string
       fibrinogen: string
@@ -33802,7 +33802,7 @@ items:
       smoker: string
       bmi: string
       bmi_clas: string
-      Sex: string
+      sex: sex
       smp_type: string
       arraytypes: string
       array: string
@@ -33925,7 +33925,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       group: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE207095&platform=GPL21145
@@ -34478,7 +34478,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       disease: string
       visit: string
@@ -34775,7 +34775,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       who_grade: string
       22q_loss: string
@@ -35806,7 +35806,7 @@ items:
       methylationid: string
       methylation_well: string
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       ethnicity: string
       smoking_ever_never: string
@@ -35901,7 +35901,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       classification: string
-      Sex: string
+      sex: sex
       age: numeric
       sorter day: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE201752&platform=GPL21145
@@ -36663,7 +36663,7 @@ items:
       ChIP: string
       recruitment source: string
       age: numeric
-      Sex: string
+      sex: sex
       self-reported race/ethnicity: string
       asthma: string
       maternal asthma: string
@@ -36720,7 +36720,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       tissue: string
       batch: string
@@ -36770,7 +36770,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       mpe subtype: string
       material: string
@@ -36941,7 +36941,7 @@ items:
     metadata_keys_parse:
       tissue: string
       age: numeric
-      Sex: string
+      sex: sex
       pmi: string
       repository: string
       race: string
@@ -37159,7 +37159,7 @@ items:
     metadata_keys_parse:
       cohort: string
       age: numeric
-      Sex: string
+      sex: sex
       cell type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE161485&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE161nnn/GSE161485/matrix/GSE161485_series_matrix.txt.gz
@@ -37269,7 +37269,7 @@ items:
       rebound: string
       time: string
       individual: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE185390&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE185nnn/GSE185390/matrix/GSE185390_series_matrix.txt.gz
@@ -37330,7 +37330,7 @@ items:
       rebound: string
       time: string
       individual: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE185389&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE185nnn/GSE185389/matrix/GSE185389_series_matrix.txt.gz
@@ -37388,7 +37388,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       copd: string
       smoking: string
@@ -38091,7 +38091,7 @@ items:
     metadata_keys_parse:
       diagnosis: string
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       karyotype: string
       cd4t: string
@@ -38586,7 +38586,7 @@ items:
       tissue: string
       institution: string
       age: numeric
-      Sex: string
+      sex: sex
       grade: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE183647&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE183nnn/GSE183647/matrix/GSE183647_series_matrix.txt.gz
@@ -40662,7 +40662,7 @@ items:
       sentrix_id: string
       sentrix_position: string
       disease_state: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE174625&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE174nnn/GSE174625/matrix/GSE174625_series_matrix.txt.gz
@@ -42950,7 +42950,7 @@ items:
       session: string
       time: string
       age: numeric
-      Sex: string
+      sex: sex
       tbi: string
       blast_tbi: string
       breaching history: string
@@ -43012,7 +43012,7 @@ items:
     metadata_keys_parse:
       disease state: string
       cell type: string
-      Sex: string
+      sex: sex
       age: numeric
       drug: string
       response: string
@@ -43257,7 +43257,7 @@ items:
       slide: string
       array: string
       age: string
-      Sex: string
+      sex: sex
       parity: string
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE133985&platform=GPL21145
@@ -43373,7 +43373,7 @@ items:
     metadata_keys_parse:
       sample type: string
       tumour type: string
-      Sex: string
+      sex: sex
       age: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE146426&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE146nnn/GSE146426/matrix/GSE146426_series_matrix.txt.gz
@@ -43959,7 +43959,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       disease: string
       ige: string
       tissue: string
@@ -44137,7 +44137,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       person id: string
       disease state: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE147740&platform=GPL21145
@@ -44209,7 +44209,7 @@ items:
       sentrix_position: string
       batch: string
       age: numeric
-      Sex: string
+      sex: sex
       sample_well: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE150643&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150643/matrix/GSE150643_series_matrix.txt.gz
@@ -44301,7 +44301,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       participant id: string
-      Sex: string
+      sex: sex
       age: numeric
       tissue: string
       bmi: string
@@ -44473,7 +44473,7 @@ items:
     metadata_keys_parse:
       tissue: string
       age: numeric
-      Sex: string
+      sex: sex
       subgroup: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE148388&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE148nnn/GSE148388/matrix/GSE148388_series_matrix.txt.gz
@@ -44571,7 +44571,7 @@ items:
       disease state: string
       sample type: string
       age: numeric
-      Sex: string
+      sex: sex
       plate: string
       well position: string
       sentrix id: string
@@ -44815,7 +44815,7 @@ items:
       subject id: string
       disease time point: string
       age: numeric
-      Sex: string
+      sex: sex
       t1d status: string
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE142512&platform=GPL21145
@@ -47885,7 +47885,7 @@ items:
     metadata_keys_parse:
       cell type: string
       donor: string
-      Sex: string
+      sex: sex
       age: numeric
       time point: string
       treatment: string
@@ -48739,7 +48739,7 @@ items:
       subject: string
       tissue: string
       brain_region: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE111165&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE111nnn/GSE111165/matrix/GSE111165-GPL21145_series_matrix.txt.gz
@@ -48784,7 +48784,7 @@ items:
       tissue: string
       disease_status: string
       lobe: string
-      Sex: string
+      sex: sex
       age: numeric
       mutation: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE126646&platform=GPL21145
@@ -48924,7 +48924,7 @@ items:
       brnum: string
       tissue region: string
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       negcontrol_pc1: string
       negcontrol_pc2: string
@@ -50121,7 +50121,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       dnamage: string
@@ -50180,7 +50180,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       dnamage: string
@@ -50251,7 +50251,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       ischemia: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE109096&platform=GPL13534
@@ -50928,7 +50928,7 @@ items:
     metadata_keys_parse:
       sample_well: string
       ChIP: string
-      Sex: string
+      sex: sex
       age: numeric
       array: string
       slide: string
@@ -51004,7 +51004,7 @@ items:
       mono: string
       neu: string
       purity: string
-      Sex: string
+      sex: sex
       age: numeric
       weight_kg: string
       height_m: string
@@ -51936,7 +51936,7 @@ items:
       disease: string
       smoker: string
       pack years: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE111396&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE111nnn/GSE111396/matrix/GSE111396_series_matrix.txt.gz
@@ -51997,7 +51997,7 @@ items:
     metadata_keys_parse:
       individual: string
       cell type: string
-      Sex: string
+      sex: sex
       disease status: string
       age: numeric
       sentrix id: string
@@ -52421,7 +52421,7 @@ items:
     metadata_keys_parse:
       internal tissue id: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE78743&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78743/matrix/GSE78743_series_matrix.txt.gz
 - id: GSE109379
@@ -52761,7 +52761,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: string
       diagnosis: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE107737&platform=GPL13534
@@ -56114,7 +56114,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       tissue: string
       disease status: string
@@ -56445,7 +56445,7 @@ items:
     metadata_keys_parse:
       tissue: string
       age: numeric
-      Sex: string
+      sex: sex
       disease: string
       cal: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE84624&platform=GPL13534
@@ -57069,7 +57069,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       cell type: string
-      Sex: string
+      sex: sex
       simplified_diagnosis: string
       age: numeric
       patient_number: string
@@ -57179,7 +57179,7 @@ items:
       brainbank: string
       broadbrainregion: string
       age: numeric
-      Sex: string
+      sex: sex
       disease: string
       caglength: string
       dnamage: string
@@ -57882,7 +57882,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       disease status: string
       tissue: string
@@ -60708,7 +60708,7 @@ items:
     metadata_keys_parse:
       subjectid: string
       tissue: string
-      Sex: string
+      sex: sex
       sexpredictedusingdnamethdata: string
       age: numeric
       dnamethylationage: string
@@ -61044,7 +61044,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       dna methylation age: string
       age acceleration vs controls: string
@@ -63093,7 +63093,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       sid: string
-      Sex: string
+      sex: sex
       age: numeric
       sentrix_id: string
       sentrix_position: string
@@ -63253,7 +63253,7 @@ items:
       subjectid: string
       barcode: string
       diagnosis: string
-      Sex: string
+      sex: sex
       brainweight: string
       age: numeric
       source tissue: string
@@ -65096,7 +65096,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       down synrome status: string
       age: numeric
       brief praxis score: string
@@ -66166,7 +66166,7 @@ items:
       rev diagn: string
       surgery: string
       age: numeric
-      Sex: string
+      sex: sex
       tum loc: string
       perf: string
       trt: string
@@ -67037,7 +67037,7 @@ items:
     metadata_keys_parse:
       disease state: string
       age: string
-      Sex: string
+      sex: sex
       haplogroup: string
       tissue: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE43269&platform=GPL8490
@@ -68357,7 +68357,7 @@ items:
       tissue type: string
       tumor stage: string
       tumor grade: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE33510&platform=GPL8490
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE33nnn/GSE33510/matrix/GSE33510_series_matrix.txt.gz
@@ -70782,7 +70782,7 @@ items:
     platform: GPL8490
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       cell line: string
       histology: string
       Stage: string
@@ -71308,7 +71308,7 @@ items:
     platform: GPL8490
     metadata_keys_parse:
       age: numeric
-      sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE20242&platform=GPL8490
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE20nnn/GSE20242/matrix/GSE20242_series_matrix.txt.gz
 - id: GSE20236
@@ -71539,7 +71539,7 @@ items:
       subject id: string
       time point: string
       age: numeric
-      Sex: string
+      sex: sex
       hydroxychloroquine treatment: string
       remdesivir treatment: string
       toclizumab treatment: string
@@ -71633,7 +71633,7 @@ items:
     metadata_keys_parse:
       diagnosis: string
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       karyotype: string
       cd4t: string
@@ -71943,7 +71943,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       Stage: string
       age: numeric
       tumour subtypes: string
@@ -71988,7 +71988,7 @@ items:
       tb_status: string
       timepoint: string
       hiv_status: string
-      Sex: string
+      sex: sex
       age: numeric
       cell type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE145714&platform=GPL21145
@@ -72327,7 +72327,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       disease: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE162484&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE162nnn/GSE162484/matrix/GSE162484_series_matrix.txt.gz
@@ -72366,7 +72366,7 @@ items:
       disease: string
       smoking status: string
       passage: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE157651&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157651/matrix/GSE157651_series_matrix.txt.gz
@@ -72503,7 +72503,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       donor: string
       batch: string
@@ -72542,7 +72542,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL21145
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       donor: string
       batch: string
@@ -72579,7 +72579,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       disease state: string
       disease state2: string
@@ -73122,7 +73122,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       das28: string
-      Sex: string
+      sex: sex
       age: numeric
       patient cohort: string
       donor: string
@@ -74828,7 +74828,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE82218&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE82nnn/GSE82218/matrix/GSE82218_series_matrix.txt.gz
@@ -74962,7 +74962,7 @@ items:
     metadata_keys_parse:
       tissue: string
       subject id: string
-      Sex: string
+      sex: sex
       predicted gender: string
       age: numeric
       dna methylation age: string
@@ -75009,7 +75009,7 @@ items:
     metadata_keys_parse:
       tissue: string
       subject id: string
-      Sex: string
+      sex: sex
       predicted gender: string
       age: numeric
       dna methylation age: string
@@ -75054,7 +75054,7 @@ items:
     metadata_keys_parse:
       tissue: string
       subject id: string
-      Sex: string
+      sex: sex
       sexpredictedusingdnamethdata: string
       age: numeric
       dna methylation age: string
@@ -75382,7 +75382,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       disease state: string
       cell type: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE65097&platform=GPL13534
@@ -76691,7 +76691,7 @@ items:
     metadata_keys_parse:
       experiment: string
       donor: string
-      Sex: string
+      sex: sex
       age: numeric
       cell type: string
       gene modification: string
@@ -77519,7 +77519,7 @@ items:
     metadata_keys_parse:
       sample_group: string
       age: numeric
-      Sex: string
+      sex: sex
       codon129 genotype: string
       mrc scale: string
       tissue: string
@@ -78005,7 +78005,7 @@ items:
     metadata_keys_parse:
       cell type: string
       age: numeric
-      Sex: string
+      sex: sex
       batch: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE141254&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE141nnn/GSE141254/matrix/GSE141254-GPL21145_series_matrix.txt.gz
@@ -78651,7 +78651,7 @@ items:
     metadata_keys_parse:
       cell type: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE130030&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE130nnn/GSE130030/matrix/GSE130030_series_matrix.txt.gz
 - id: GSE130029
@@ -78700,7 +78700,7 @@ items:
     metadata_keys_parse:
       cell type: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE130029&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE130nnn/GSE130029/matrix/GSE130029_series_matrix.txt.gz
 - id: GSE129364
@@ -78941,7 +78941,7 @@ items:
       patient number: string
       sample group: string
       age: numeric
-      Sex: string
+      sex: sex
       diagnosis: string
       patient id: string
       subtype: string
@@ -79136,7 +79136,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       dx: string
-      Sex: string
+      sex: sex
       race: string
       ethnicity: string
       smoking status: string
@@ -79179,7 +79179,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       group: string
-      Sex: string
+      sex: sex
       race: string
       ethnicity: string
       smoking status: string
@@ -79233,7 +79233,7 @@ items:
       sentrix_id: string
       sentrix_position: string
       age: string
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE83944&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE83nnn/GSE83944/matrix/GSE83944_series_matrix.txt.gz
 - id: GSE123140
@@ -79367,7 +79367,7 @@ items:
       braak_stage: string
       brain_region: string
       age: numeric
-      Sex: string
+      sex: sex
       donor_id: string
       sentrix_id: string
       sentrix_position: string
@@ -79576,7 +79576,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       diagnosis: string
-      Sex: string
+      sex: sex
       age: string
       institute: string
       cxorf67mut: string
@@ -79760,7 +79760,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       atopic: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE100386&platform=GPL13534
@@ -80406,7 +80406,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
       disease: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE102952&platform=GPL13534
@@ -80494,7 +80494,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       tissue: string
-      Sex: string
+      sex: sex
       age: numeric
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE92511&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE92nnn/GSE92511/matrix/GSE92511_series_matrix.txt.gz
@@ -80685,7 +80685,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       sample group: string
       age: numeric
       cigarettes per day: string
@@ -81606,7 +81606,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       sentrixids: string
-      Sex: string
+      sex: sex
       age: numeric
       disease_status: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE84727&platform=GPL13534
@@ -81697,7 +81697,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       dnamage: string
@@ -81756,7 +81756,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       dnamage: string
@@ -81813,7 +81813,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       ethnicity: string
       dnamage: string
@@ -82673,7 +82673,7 @@ items:
     platform: GPL13534
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       cell line: string
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE77135&platform=GPL13534
@@ -84240,7 +84240,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       age: numeric
       er: string
       cr: string
@@ -85457,7 +85457,7 @@ items:
     metadata_keys_parse:
       sample_well: string
       ChIP: string
-      Sex: string
+      sex: sex
       age: numeric
       array: string
       slide: string
@@ -85795,7 +85795,7 @@ items:
     type: geo-matrix-auto-scan
     platform: GPL13534
     metadata_keys_parse:
-      Sex: string
+      sex: sex
       race: string
       sample type: string
       fetal intolerance: string
@@ -86681,7 +86681,7 @@ items:
     platform: GPL21145
     metadata_keys_parse:
       age: numeric
-      Sex: string
+      sex: sex
       race: string
       hiv: string
       idu: string
@@ -86954,7 +86954,7 @@ items:
       time point: string
       subject: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE105123&platform=GPL13534
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE105nnn/GSE105123/matrix/GSE105123_series_matrix.txt.gz
 - id: GSE100561
@@ -87253,7 +87253,7 @@ items:
       tissue: string
       disease: string
       age: numeric
-      Sex: string
+      sex: sex
     metadata_query: https://www.ncbi.nlm.nih.gov/geo/geo2r/backend/?type=samples&series=GSE100825&platform=GPL21145
     matrix_file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE100nnn/GSE100825/matrix/GSE100825_series_matrix.txt.gz
 - id: GSE92843

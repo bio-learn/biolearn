@@ -1,7 +1,5 @@
-import pandas as pd
+import gzip
 import pytest
-import requests
-from unittest.mock import patch
 
 from biolearn.data_library import (
     AutoScanGeoMatrixParser,
@@ -30,94 +28,91 @@ def test_can_load_autoscan_library_file():
 #     assert len(data.metadata) == len(data.dnam.columns)
 
 
+def _write_matrix(path, characteristics, table):
+    lines = [
+        '!Series_geo_accession\t"GSE1"',
+        '!Sample_geo_accession\t"GSM1"\t"GSM2"',
+        *(
+            "\t".join(["!Sample_characteristics_ch1", *(f'"{v}"' for v in r)])
+            for r in characteristics
+        ),
+        "!series_matrix_table_begin",
+        '"ID_REF"\t"GSM1"\t"GSM2"',
+        *table,
+        "!series_matrix_table_end",
+    ]
+    with gzip.open(path, "wt") as f:
+        f.write("\n".join(lines) + "\n")
+    return str(path)
+
+
+def _parse(tmp_path, keys, characteristics, table=('"cg1"\t0.1\t0.2',)):
+    matrix_file = _write_matrix(
+        tmp_path / "GSE1_series_matrix.txt.gz", characteristics, table
+    )
+    parser = AutoScanGeoMatrixParser(
+        {"matrix_file": matrix_file, "metadata_keys_parse": keys}
+    )
+    return parser.parse(None)
+
+
+def test_reads_metadata_and_matrix_from_series_matrix(tmp_path):
+    # Labels differ in case and are on different rows for the two samples
+    data = _parse(
+        tmp_path,
+        {"sex": "sex", "age": "numeric", "ChIP": "string"},
+        [
+            ["Sex: Female", "age (yrs): 10"],
+            ["age: 8", "Sex: M"],
+            ["chip: 69", "ChIP: 70"],
+        ],
+    )
+
+    assert list(data.metadata.index) == ["GSM1", "GSM2"]
+    assert list(data.metadata.columns) == ["sex", "age", "ChIP"]
+    assert data.metadata["sex"].tolist() == [0, 1]
+    assert data.metadata["age"].tolist() == [8, 10]
+    assert data.metadata["ChIP"].tolist() == ["69", "70"]
+    assert data.dnam.loc["cg1"].tolist() == [0.1, 0.2]
+    assert list(data.dnam.index) == ["cg1"]
+
+
+def test_unusable_label_leaves_its_column_empty(tmp_path):
+    with pytest.warns(UserWarning) as caught:
+        data = _parse(
+            tmp_path,
+            {"race": "string", "organism part": "string", "age": "numeric"},
+            [
+                ["organism part: Colon", "organism part: Colon"],
+                ["organism part: --", "organism part: Colon"],
+                ["age: 8", "age: 10"],
+            ],
+        )
+
+    messages = [str(w.message) for w in caught]
+    assert any("'race' empty" in m for m in messages)
+    assert any("'organism part' empty" in m for m in messages)
+    assert data.metadata["race"].isna().all()
+    assert data.metadata["organism part"].isna().all()
+    assert data.metadata["age"].tolist() == [8, 10]
+
+
+def test_entry_without_metadata_keys_keeps_the_samples(tmp_path):
+    data = _parse(tmp_path, {}, [["tissue: blood", "tissue: blood"]])
+
+    assert list(data.metadata.index) == ["GSM1", "GSM2"]
+    assert data.metadata.shape == (2, 0)
+
+
+def test_empty_matrix_raises(tmp_path):
+    with pytest.raises(NoMatrixDataError):
+        _parse(tmp_path, {}, [["age: 8", "age: 10"]], table=())
+
+
 def test_series_has_no_matrix_data_error():
     library = DataLibrary(
         library_file=get_data_file("geo_autoscan_library.yaml")
     )
 
-    # geo2r now answers scripted requests with a CAPTCHA page, so stub the
-    # metadata call and exercise only the matrix check under test
-    stub_metadata = pd.DataFrame({"id": ["GSE121633"]})
-    with patch.object(
-        AutoScanGeoMatrixParser, "_create_metadata", return_value=stub_metadata
-    ):
-        with pytest.raises(NoMatrixDataError):
-            library.get("GSE121633").load()
-
-
-def _autoscan_parser():
-    return AutoScanGeoMatrixParser(
-        {
-            "matrix_file": "unused",
-            "metadata_keys_parse": {},
-            "metadata_query": "unused",
-        }
-    )
-
-
-def _html_response(status_code):
-    response = requests.Response()
-    response.status_code = status_code
-    response.url = "https://example.org/geo2r"
-    response.headers["Content-Type"] = "text/html; charset=utf-8"
-    response._content = b"<!doctype html><html>reCAPTCHA</html>"
-    return response
-
-
-def test_metadata_query_non_json_response_error():
-    with patch(
-        "biolearn.data_library.requests.get",
-        return_value=_html_response(200),
-    ):
-        with pytest.raises(ValueError, match="did not return JSON"):
-            _autoscan_parser()._create_metadata("https://example.org/geo2r")
-
-
-def test_metadata_query_http_error_status():
-    with patch(
-        "biolearn.data_library.requests.get",
-        return_value=_html_response(503),
-    ):
-        with pytest.raises(requests.HTTPError):
-            _autoscan_parser()._create_metadata("https://example.org/geo2r")
-
-
-def test_metadata_keys_match_labels_case_insensitively():
-    parser = AutoScanGeoMatrixParser(
-        {
-            "matrix_file": "unused",
-            "metadata_keys_parse": {
-                "Sex": "string",
-                "age": "numeric",
-                "ChIP": "numeric",
-            },
-            "metadata_query": "unused",
-        }
-    )
-    # geo2r returns either a separate tag or a single "label: value" string
-    characteristics = {
-        "GSM1": [
-            {"tag": "Sex", "value": "Female"},
-            {"tag": "age", "value": "8"},
-            {"tag": "ChIP", "value": "6929806004"},
-        ],
-        "GSM2": [
-            {"value": "sex:Male"},
-            {"value": "Age:10"},
-            {"value": "chip:6929806013"},
-        ],
-    }
-    samples = [
-        {
-            "acc": acc,
-            "entity": {"sample": {"channels": [{"characteristics": chars}]}},
-        }
-        for acc, chars in characteristics.items()
-    ]
-
-    metadata = parser._convert_to_metadata_df(parser.metadata_keys, samples)
-
-    assert list(metadata.columns) == ["id", "Sex", "age", "ChIP"]
-    assert metadata["Sex"].tolist() == ["Female", "Male"]
-    assert metadata["age"].tolist() == [8, 10]
-    assert metadata["ChIP"].tolist() == [6929806004, 6929806013]
+    with pytest.raises(NoMatrixDataError):
+        library.get("GSE121633").load()
