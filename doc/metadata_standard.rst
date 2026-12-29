@@ -1,5 +1,5 @@
-Metadata Standard & Quick Search
-================================
+Metadata Standard
+=================
 
 Sex codes
 ---------
@@ -20,14 +20,16 @@ Age
 Python example
 --------------
 
+Every dataset loaded from the data library uses these codes, so you can filter
+samples with ordinary pandas:
+
 .. code-block:: python
 
-   from biolearn.data_library import GeoData
+   from biolearn.data_library import DataLibrary
 
-   # Search for datasets without loading them
-   df = GeoData.search(sex="male", min_age=65)
-   print(df.head())
+   data = DataLibrary().get("GSE41169").load()
+   meta = data.metadata
 
-   # Preview available datasets
-   female_datasets = GeoData.search(sex="female")
-   print(f"Found {len(female_datasets)} datasets with female subjects")
+   # Men aged 50 or older
+   older_men = meta[(meta["sex"] == 1) & (meta["age"] >= 50)]
+   print(f"{len(older_men)} of {len(meta)} samples are men aged 50+")
