@@ -26,6 +26,7 @@ from typing import Optional, Dict, Any, Union
 from biolearn.data_library import GeoData
 from biolearn.dunedin_pace import dunedin_pace_normalization
 from biolearn.imputation import check_coverage
+from biolearn.metadata import standardize_sex
 from biolearn.util import get_data_file
 
 
@@ -1750,8 +1751,8 @@ class GrimageModel:
                 "GrimAge requires 'age' column in metadata (numeric age in years)"
             )
 
-        # Check for NaN sex values
-        sex_values = geo_data.metadata["sex"]
+        # Check for unknown sex values
+        sex_values = geo_data.metadata["sex"].apply(standardize_sex)
         if sex_values.isna().any():
             nan_samples = sex_values[sex_values.isna()].index.tolist()
             raise ValueError(
@@ -1776,14 +1777,10 @@ class GrimageModel:
         needed = needed[needed.isin(geo_data.dnam.index)].unique()
         df = geo_data.dnam.loc[needed].copy()
 
-        # Transposing metadata so that its structure aligns with dnam (columns as samples)
-        transposed_metadata = geo_data.metadata.transpose()
-
         # Add metadata rows to dnam DataFrame
-        df.loc["Age"] = transposed_metadata.loc["age"]
-        df.loc["Female"] = transposed_metadata.loc["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        female = (sex_values == 0).astype(int)
+        df.loc["Age"] = geo_data.metadata["age"]
+        df.loc["Female"] = female
         df.loc["Intercept"] = 1
 
         grouped = self.coefficients.groupby("Y.pred")
@@ -1803,9 +1800,7 @@ class GrimageModel:
                 all_data[name] = sub_clock_result
 
         all_data["Age"] = geo_data.metadata["age"]
-        all_data["Female"] = geo_data.metadata["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        all_data["Female"] = female
 
         all_data["COX"] = all_data.mul(cox_coefficients).sum(axis=1)
         age_key = "DNAmGrimAge"
