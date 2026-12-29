@@ -1282,7 +1282,7 @@ if _TORCH_AVAILABLE:
                 X = (X - self.center) / (self.scale + 1e-8)
             # Pass the preprocessed input through the neural network
             with torch.no_grad():
-                preds = self.model(X).squeeze().numpy()
+                preds = self.model(X).numpy()
 
             # Return predictions as a DataFrame
             return pd.DataFrame(preds, index=df.columns, columns=["Predicted"])
