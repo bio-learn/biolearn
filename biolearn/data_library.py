@@ -14,7 +14,6 @@ from biolearn.util import cached_download, get_data_file
 from biolearn.defaults import default_cache
 from biolearn.cache import NoCache
 from biolearn.metadata import _iter_library_items
-from io import BytesIO
 
 
 def parse_after_colon(s):
@@ -611,8 +610,7 @@ class JenAgeCustomParser:
         jen1_meta_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE103nnn/GSE103232/matrix/GSE103232_series_matrix.txt.gz"
         jen1_meta = pd.read_table(jen1_meta_url, index_col=0, skiprows=32)
         jen1_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE103nnn/GSE103232/suppl/GSE103232%5Fhs%5Fblood%5Fbatch2%5Fcounts%5Frpkm.xls.gz"
-        response1 = requests.get(jen1_url)
-        with gzip.open(BytesIO(response1.content)) as f:
+        with gzip.open(cached_download(jen1_url)) as f:
             jen1 = pd.read_excel(
                 f, index_col=0, engine="xlrd"
             )  # Specify engine
@@ -633,8 +631,7 @@ class JenAgeCustomParser:
 
         # Load up part 2
         jen2_url = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE75nnn/GSE75337/suppl/GSE75337%5Fcounts%5FRPKMs.xls.gz"
-        response2 = requests.get(jen2_url)
-        with gzip.open(BytesIO(response2.content)) as f:
+        with gzip.open(cached_download(jen2_url)) as f:
             jen2 = pd.read_excel(
                 f, index_col=0, engine="xlrd"
             )  # Specify engine
@@ -685,8 +682,12 @@ class ChallengeDataParser:
         geodata.metadata = metadata
 
         # Load proteomic data and metadata from google cloud
-        protein_matrix = pd.read_csv(self.protein_matrix_url, index_col=0)
-        proteomic_metadata = pd.read_csv(self.metadata_url, index_col=0)
+        protein_matrix = pd.read_csv(
+            cached_download(self.protein_matrix_url), index_col=0
+        )
+        proteomic_metadata = pd.read_csv(
+            cached_download(self.metadata_url), index_col=0
+        )
         proteomic_metadata["sex"] = proteomic_metadata["sex"].apply(sex_parser)
 
         # Use ID mapping to unify the ids
@@ -715,8 +716,10 @@ class GisbyOlinkParser:
         self.id_row = data.get("id-row", "SampleID")
 
     def parse(self, file_path=None):
-        protein_long = pd.read_csv(self.protein_matrix_url)
-        metadata = pd.read_csv(self.metadata_url, index_col=self.id_row)
+        protein_long = pd.read_csv(cached_download(self.protein_matrix_url))
+        metadata = pd.read_csv(
+            cached_download(self.metadata_url), index_col=self.id_row
+        )
 
         # Handle duplicate genes across panels
         gene_panel_counts = protein_long.groupby("GeneID")["Panel"].nunique()
@@ -804,7 +807,7 @@ class FilbinOlinkParser:
         """
         metadata_df = (
             pd.read_excel(
-                self.metadata_path,
+                cached_download(self.metadata_path),
                 sheet_name=0,
                 usecols=["Public ID", "Age cat"],
             )
@@ -812,7 +815,7 @@ class FilbinOlinkParser:
             .set_index("PublicID")
         )
 
-        proteomics_df = pd.read_excel(self.proteomics_path)
+        proteomics_df = pd.read_excel(cached_download(self.proteomics_path))
         proteomics_df = proteomics_df.drop(columns=["Day"], errors="ignore")
 
         id_col = (
@@ -825,7 +828,7 @@ class FilbinOlinkParser:
         ).set_index("SampleID")
 
         mappings_df = pd.read_excel(
-            self.mappings_path,
+            cached_download(self.mappings_path),
             sheet_name="2A-Olink-Assay",
             usecols=["OlinkID", "Assay"],
             skiprows=1,
