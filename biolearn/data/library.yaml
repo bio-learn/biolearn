@@ -33,48 +33,46 @@ items:
   parser:
     type: geo-matrix
     id_row: null
-    matrix-start: 82
     metadata:
       sample_well:
-        row: 45
+        key: "sample_well"
         parse: string
       chip:
-        row: 46
+        key: "chip"
         parse: string
       sex:
-        row: 47
+        key: "sex"
         parse: sex
       age:
-        row: 48
+        key: "age"
         parse: numeric
       array:
-        row: 49
+        key: "array"
         parse: string
       slide:
-        row: 50
+        key: "slide"
         parse: string
       cd4t_proportion:
-        row: 51
+        key: "cd4t proportion"
         parse: string
       cd8t_proportion:
-        row: 52
+        key: "cd8t proportion"
         parse: string
       nk_proportion:
-        row: 53
+        key: "nk proportion"
         parse: string
       bcell_proportion:
-        row: 54
+        key: "bcell proportion"
         parse: string
       monocytes_proportion:
-        row: 55
+        key: "monocytes proportion"
         parse: string
       granulocytes_proportion:
-        row: 56
+        key: "granulocytes proportion"
         parse: string
       neutrophils_proportion:
-        row: 57
+        key: "neutrophils proportion"
         parse: string
-    id-row: 37
 - id: GSE110554
   title: 'FlowSorted.Blood.EPIC: An optimized library for reference-based deconvolution
     of whole-blood biospecimens assayed using the Illumina HumanMethylationEPIC BeadArray
@@ -107,22 +105,21 @@ items:
   parser:
     type: geo-matrix
     id_row: null
-    matrix-start: 98
     metadata:
       sample_plate:
-        row: 47
+        key: "sample_plate"
         parse: string
       sample_well:
-        row: 48
+        key: "sample_well"
         parse: string
       sample_name:
-        row: 49
+        key: "sample_name"
         parse: string
       sample_group:
-        row: 50
+        key: "sample_group"
         parse: string
       chip:
-        row: 51
+        key: "chip"
         parse: string
       array_well:
         key: "array_well"
@@ -184,7 +181,6 @@ items:
       slide:
         key: "slide"
         parse: string
-    id-row: 39
 - id: GSE40279
   title: Genome-wide Methylation Profiles Reveal Quantitative Views of Human Aging
     Rates
@@ -197,21 +193,19 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 36
     metadata:
       age:
-        row: 44
+        key: "age (y)"
         parse: numeric
       sex:
-        row: 47
+        key: "gender"
         parse: sex
       ethnicity:
-        row: 48
+        key: "ethnicity"
         parse: string
       tissue:
-        row: 49
+        key: "tissue"
         parse: string
-    matrix-start: 71
 - id: GSE19711
   title: Genome wide DNA methylation profiling of United Kingdom Ovarian Cancer Population
     Study (UKOPS)
@@ -225,15 +219,13 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE19nnn/GSE19711/matrix/GSE19711_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 31
     metadata:
       age:
-        row: 41
+        key: "ageatrecruitment"
         parse: numeric
       histology:
-        row: 43
+        key: "histology"
         parse: string
-    matrix-start: 75
 - id: GSE51057
   title: Methylome Analysis and Epigenetic Changes Associated with Menarcheal Age
   summary: Epigenome-wide association study of age at menarche in a group of 329 women
@@ -244,18 +236,16 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE51nnn/GSE51057/matrix/GSE51057_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 66
     metadata:
       age:
-        row: 75
+        key: "age"
         parse: numeric
       sex:
-        row: 74
+        key: "gender"
         parse: sex
       cancer:
-        row: 77
+        key: "cancer type (icd-10)"
         parse: string
-    matrix-start: 100
 - id: GSE42861
   title: Differential DNA methylation in Rheumatoid arthritis
   summary: Genome-wide DNA methylation level was studied to determine whether Rheumatoid
@@ -269,21 +259,19 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE42nnn/GSE42861/matrix/GSE42861_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 37
     metadata:
       age:
-        row: 48
+        key: "age"
         parse: numeric
       sex:
-        row: 49
+        key: "gender"
         parse: sex
       smoking:
-        row: 50
+        key: "smoking status"
         parse: string
       disease:
-        row: 46
+        key: "disease state"
         parse: string
-    matrix-start: 71
 - id: GSE41169
   title: Blood DNA methylation profiles in a Dutch population
   summary: Genome wide DNA methylation profiling of whole blood in schizophrenia patients
@@ -297,18 +285,16 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41169/matrix/GSE41169_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 33
     metadata:
       age:
-        row: 47
+        key: "age"
         parse: numeric
       sex:
-        row: 41
+        key: "gender"
         parse: sex
       disease:
-        row: 48
+        key: "diseasestatus (1=control, 2=scz patient)"
         parse: numeric
-    matrix-start: 73
 - id: GSE51032
   title: EPIC-Italy at HuGeF
   summary: Anthropometric measurements, and dietary and lifestyle information obtained
@@ -319,14 +305,12 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE51nnn/GSE51032/matrix/GSE51032_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 35
-    matrix-start: 69
     metadata:
       sex:
-        row: 43
+        key: "gender"
         parse: sex
       age:
-        row: 44
+        key: "age"
         parse: numeric
       age_at_menarche:
         key: "age at menarche"
@@ -372,176 +356,174 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE73nnn/GSE73103/matrix/GSE73103_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 45
-    matrix-start: 133
     metadata:
       sex:
-        row: 53
-        parse: string
+        key: "sex"
+        parse: sex
       tissue:
-        row: 54
+        key: "tissue"
         parse: string
       age:
-        row: 55
+        key: "age"
         parse: numeric
       weight_category:
-        row: 56
+        key: "weight category"
         parse: string
       rs1011731:
-        row: 57
+        key: "rs1011731"
         parse: string
       rs10150332:
-        row: 58
+        key: "rs10150332"
         parse: string
       rs10195252:
-        row: 59
+        key: "rs10195252"
         parse: string
       rs10458787:
-        row: 60
+        key: "rs10458787"
         parse: string
       rs1055144:
-        row: 61
+        key: "rs1055144"
         parse: string
       rs10767664:
-        row: 62
+        key: "rs10767664"
         parse: string
       rs10769908:
-        row: 63
+        key: "rs10769908"
         parse: string
       rs10783050:
-        row: 64
+        key: "rs10783050"
         parse: string
       rs10838738:
-        row: 65
+        key: "rs10838738"
         parse: string
       rs10993160:
-        row: 66
+        key: "rs10993160"
         parse: string
       rs11142387:
-        row: 67
+        key: "rs11142387"
         parse: string
       rs1152846:
-        row: 68
+        key: "rs1152846"
         parse: string
       rs12517906:
-        row: 69
+        key: "rs12517906"
         parse: string
       rs12597579:
-        row: 70
+        key: "rs12597579"
         parse: string
       rs1294421:
-        row: 71
+        key: "rs1294421"
         parse: string
       rs13107325:
-        row: 72
+        key: "rs13107325"
         parse: string
       rs1443512:
-        row: 73
+        key: "rs1443512"
         parse: string
       rs1514175:
-        row: 74
+        key: "rs1514175"
         parse: string
       rs17782313:
-        row: 75
+        key: "rs17782313"
         parse: string
       rs1878047:
-        row: 76
+        key: "rs1878047"
         parse: string
       rs1927702:
-        row: 77
+        key: "rs1927702"
         parse: string
       rs206936:
-        row: 78
+        key: "rs206936"
         parse: string
       rs2112347:
-        row: 79
+        key: "rs2112347"
         parse: string
       rs2145270:
-        row: 80
+        key: "rs2145270"
         parse: string
       rs2206734:
-        row: 81
+        key: "rs2206734"
         parse: string
       rs2241423:
-        row: 82
+        key: "rs2241423"
         parse: string
       rs2287019:
-        row: 83
+        key: "rs2287019"
         parse: string
       rs2383393:
-        row: 84
+        key: "rs2383393"
         parse: string
       rs2444217:
-        row: 85
+        key: "rs2444217"
         parse: string
       rs261967:
-        row: 86
+        key: "rs261967"
         parse: string
       rs2815752:
-        row: 87
+        key: "rs2815752"
         parse: string
       rs3934834:
-        row: 88
+        key: "rs3934834"
         parse: string
       rs4377469:
-        row: 89
+        key: "rs4377469"
         parse: string
       rs4823006:
-        row: 90
+        key: "rs4823006"
         parse: string
       rs516636:
-        row: 91
+        key: "rs516636"
         parse: string
       rs652722:
-        row: 92
+        key: "rs652722"
         parse: string
       rs6784615:
-        row: 93
+        key: "rs6784615"
         parse: string
       rs6794092:
-        row: 94
+        key: "rs6794092"
         parse: string
       rs6795735:
-        row: 95
+        key: "rs6795735"
         parse: string
       rs6861681:
-        row: 96
+        key: "rs6861681"
         parse: string
       rs6905288:
-        row: 97
+        key: "rs6905288"
         parse: string
       rs713586:
-        row: 98
+        key: "rs713586"
         parse: string
       rs7138803:
-        row: 99
+        key: "rs7138803"
         parse: string
       rs718314:
-        row: 100
+        key: "rs718314"
         parse: string
       rs7481311:
-        row: 101
+        key: "rs7481311"
         parse: string
       rs7498665:
-        row: 102
+        key: "rs7498665"
         parse: string
       rs7647305:
-        row: 103
+        key: "rs7647305"
         parse: string
       rs7832552:
-        row: 104
+        key: "rs7832552"
         parse: string
       rs824931:
-        row: 105
+        key: "rs824931"
         parse: string
       rs887912:
-        row: 106
+        key: "rs887912"
         parse: string
       rs984222:
-        row: 107
+        key: "rs984222"
         parse: string
       rs9939609:
-        row: 108
+        key: "rs9939609"
         parse: string
 - id: GSE69270
   title: 'Aging-associated DNA methylation changes in middle-aged individuals: The
@@ -578,32 +560,30 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE69nnn/GSE69270/matrix/GSE69270_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 40
-    matrix-start: 79
     metadata:
       age:
-        row: 48
+        key: "age in 2011"
         parse: numeric
       gender_(1=woman;_0=man):
-        row: 49
+        key: "gender (1=woman; 0=man)"
         parse: string
       cd8t_cell_proportion:
-        row: 50
+        key: "cd8t cell proportion"
         parse: string
       cd4t_cell_proportion:
-        row: 51
+        key: "cd4t cell proportion"
         parse: string
       nk_cell_proportion:
-        row: 52
+        key: "nk cell proportion"
         parse: string
       bcell_cell_proportion:
-        row: 53
+        key: "bcell cell proportion"
         parse: string
       monocyte_proportion:
-        row: 54
+        key: "monocyte proportion"
         parse: string
       granulocyte_proportion:
-        row: 55
+        key: "granulocyte proportion"
         parse: string
 - id: GSE36054
   title: Methylation Profiling of Blood DNA from Healthy Children
@@ -614,11 +594,9 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36054/matrix/GSE36054_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 36
-    matrix-start: 78
     metadata:
       group:
-        row: 44
+        key: "group"
         parse: string
       sentrix_id:
         key: "sentrix id"
@@ -653,38 +631,36 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE64nnn/GSE64495/matrix/GSE64495_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 34
-    matrix-start: 75
     metadata:
       tissue:
-        row: 42
+        key: "tissue"
         parse: string
       sex:
-        row: 43
-        parse: string
+        key: "sex"
+        parse: sex
       age:
-        row: 44
+        key: "age"
         parse: numeric
       dna_methylation_age:
-        row: 45
+        key: "dna methylation age"
         parse: string
       age_acceleration_vs_controls:
-        row: 46
+        key: "age acceleration vs controls"
         parse: string
       age_acceleration_vs_controls_in_children:
-        row: 47
+        key: "age acceleration vs controls in children"
         parse: string
       cor_sample_vs_gold_standard:
-        row: 48
+        key: "cor sample vs gold standard"
         parse: string
       disease_status:
-        row: 49
+        key: "disease status"
         parse: string
       family_number:
-        row: 50
+        key: "family number"
         parse: string
       relation_to_proband:
-        row: 51
+        key: "relation to proband"
         parse: string
 - id: GSE30870
   title: DNA methylomes of Newborns and Nonagenarians
@@ -695,20 +671,18 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE30nnn/GSE30870/matrix/GSE30870_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 32
-    matrix-start: 65
     metadata:
       age:
-        row: 40
+        key: "age"
         parse: numeric
       disease_status:
-        row: 41
+        key: "disease status"
         parse: string
       tissue:
-        row: 42
+        key: "tissue"
         parse: string
       cell_type:
-        row: 43
+        key: "cell type"
         parse: string
 - id: GSE52588
   title: Identification of a DNA methylation signature in blood from subjects affected
@@ -732,26 +706,24 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE52nnn/GSE52588/matrix/GSE52588_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 52
-    matrix-start: 88
     metadata:
       group:
-        row: 60
+        key: "group"
         parse: string
       disease_state:
-        row: 61
+        key: "disease state"
         parse: string
       family:
-        row: 62
+        key: "family"
         parse: string
       sex:
-        row: 63
+        key: "gender"
         parse: sex
       age:
-        row: 64
+        key: "age"
         parse: numeric
       tissue:
-        row: 65
+        key: "tissue"
         parse: string
 - id: GSE157131
   title: Methylation data from stored peripheral blood leukocytes from African American
@@ -763,26 +735,25 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157131/matrix/GSE157131-GPL21145_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 33
     matrix-file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157131/suppl/GSE157131_Matrix_processed_beta_geo_08252020.txt.gz
     matrix-file-seperator: space
     matrix-file-format: pvalue
-    matrix-file-key-line: 53
+    matrix-file-key-tag: "!Sample_description"
     metadata:
       tissue:
-        row: 41
+        key: "tissue"
         parse: string
       sex:
-        row: 42
+        key: "gender"
         parse: sex
       age:
-        row: 43
+        key: "age(yrs)"
         parse: numeric
       systolic_blood_pressure_(mmhg):
-        row: 44
+        key: "systolic blood pressure (mmhg)"
         parse: string
       diastolic_blood_pressure_(mmhg):
-        row: 45
+        key: "diastolic blood pressure (mmhg)"
         parse: string
 - id: GSE132203
   title: DNA Methylation (EPIC) from the Grady Trauma Project
@@ -796,59 +767,58 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132203/matrix/GSE132203_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 31
     matrix-file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132203/suppl/GSE132203_Geo_Submission_GTPEpic.csv.gz
     matrix-file-seperator: comma
     matrix-file-format: pvalue
-    matrix-file-key-line: 30
+    matrix-file-key-tag: "!Sample_title"
     metadata:
       sex:
-        row: 39
+        key: "gender"
         parse: sex
       age:
-        row: 40
+        key: "age"
         parse: numeric
       race:
-        row: 41
+        key: "race"
         parse: string
       mergedcapsandpsswinthin30days:
-        row: 42
+        key: "mergedcapsandpsswinthin30days"
         parse: string
       tei_total_types_experienced_somewitness:
-        row: 43
+        key: "tei_total_types_experienced_somewitness"
         parse: string
       childabphyssexemot_ctq_01modandsev:
-        row: 44
+        key: "childabphyssexemot_ctq_01modandsev"
         parse: string
       pc1:
-        row: 45
+        key: "pc1"
         parse: string
       pc2:
-        row: 46
+        key: "pc2"
         parse: string
       pc3:
-        row: 47
+        key: "pc3"
         parse: string
       cd8t:
-        row: 48
+        key: "cd8t"
         parse: string
       cd4t:
-        row: 49
+        key: "cd4t"
         parse: string
       nk:
-        row: 50
+        key: "nk"
         parse: string
       bcell:
-        row: 51
+        key: "bcell"
         parse: string
       mono:
-        row: 52
+        key: "mono"
         parse: string
       neu:
-        row: 53
+        key: "neu"
         parse: string
       age_acceleration:
-        row: 54
+        key: "age acceleration"
         parse: string
 - id: GSE134080
   title: RNASeq whole blood of Dutch 500FG cohort
@@ -866,17 +836,16 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE134nnn/GSE134080/matrix/GSE134080_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 32
     data-type: rna
     matrix-file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE134nnn/GSE134080/suppl/GSE134080%5F500FG%5FRNASeq%5Fcounts.txt.gz
     matrix-file-format: standard
     matrix-file-seperator: comma
     metadata:
       sex:
-        row: 43
+        key: "sex"
         parse: sex
       age:
-        row: 42
+        key: "age"
         parse: numeric
 - id: JenAge
   title: Deep sequencing of endogenous mRNA from Homo sapiens from four age categories
@@ -903,30 +872,29 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE246nnn/GSE246337/matrix/GSE246337_series_matrix.txt.gz
   parser:
     type: biomarkers-challenge-2024
-    id-row: 31
-    matrix-file: ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE246nnn/GSE246337/suppl/GSE246337%5Fbetas.csv.gz
-    matrix-file-key-line: 53
+    matrix-file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE246nnn/GSE246337/suppl/GSE246337%5Fbetas.csv.gz
+    matrix-file-key-tag: "!Sample_description"
     metadata:
       subject_id:
-        row: 39
+        key: "subject id"
         parse: string
       sex:
-        row: 41
+        key: "sex"
         parse: sex
       tissue:
-        row: 40
+        key: "tissue"
         parse: string
       race1:
-        row: 42
+        key: "race1"
         parse: string
       race2:
-        row: 43
+        key: "race2"
         parse: string
       ethnicity:
-        row: 44
+        key: "ethnicity"
         parse: string
       age:
-        row: 45
+        key: "age"
         parse: numeric
   datalinks:
     - https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE246337
@@ -1001,70 +969,70 @@ items:
     matrix-file-seperator: tab
     metadata:
       sample_plate:
-        row: 48
+        key: "sample_plate"
         parse: string
       age:
-        row: 49
+        key: "age"
         parse: numeric
       horvath_age:
-        row: 50
+        key: "horvath_age"
         parse: string
       mage:
-        row: 51
+        key: "mage"
         parse: string
       purity:
-        row: 52
+        key: "purity"
         parse: string
       meth_purity:
-        row: 53
+        key: "meth_purity"
         parse: string
       ethnicity_wide:
-        row: 54
+        key: "ethnicity_wide"
         parse: string
       ethnic_self:
-        row: 55
+        key: "ethnic_self"
         parse: string
       meth_ethnicity:
-        row: 56
+        key: "meth_ethnicity"
         parse: string
       weight_kg:
-        row: 57
+        key: "weight_kg"
         parse: string
       height_cm:
-        row: 58
+        key: "height_cm"
         parse: string
       smoker:
-        row: 59
+        key: "smoker"
         parse: string
       bmi:
-        row: 60
+        key: "bmi"
         parse: string
       bmi_clas:
-        row: 61
+        key: "bmi_clas"
         parse: string
       blood.type:
-        row: 62
+        key: "blood.type"
         parse: string
       smp_type:
-        row: 63
+        key: "smp_type"
         parse: string
       chip:
-        row: 64
+        key: "chip"
         parse: string
       arraytypes:
-        row: 65
+        key: "arraytypes"
         parse: string
       fetal:
-        row: 66
+        key: "fetal"
         parse: string
       flag:
-        row: 67
+        key: "flag"
         parse: string
       flag2:
-        row: 68
+        key: "flag2"
         parse: string
       include:
-        row: 69
+        key: "include"
         parse: string
       exclude:
         key: "exclude"
@@ -1121,9 +1089,8 @@ items:
         key: "gran"
         parse: string
       cell_type:
-        row: 99
+        tag: "!Sample_description"
         parse: string
-    id-row: 40
 - id: GSE180683
   title: 'CD4T and CD8T naive and memory validation dataset: An Enhanced DNA Methylation
     Library for Deconvoluting Peripheral Blood'
@@ -1148,55 +1115,54 @@ items:
     type: geo-matrix
     matrix-file: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE180nnn/GSE180683/suppl/GSE180683%5FMatrix%5Fprocessed.txt.gz
     matrix-file-format: pvalue
-    matrix-file-key-line: 70
+    matrix-file-key-tag: "!Sample_description"
     matrix-file-seperator: tab
     metadata:
       diagnosis:
-        row: 48
+        key: "diagnosis"
         parse: string
       tissue:
-        row: 49
+        key: "tissue"
         parse: string
       sex:
-        row: 50
-        parse: string
+        key: "sex"
+        parse: sex
       age:
-        row: 51
+        key: "age"
         parse: numeric
       karyotype:
-        row: 52
+        key: "karyotype"
         parse: string
       time.point:
-        row: 53
+        key: "time.point"
         parse: string
       histological.group:
-        row: 54
+        key: "histological.group"
         parse: string
       cd4t:
-        row: 55
+        key: "cd4t"
         parse: string
       cd4nv:
-        row: 56
+        key: "cd4nv"
         parse: string
       cd4mem:
-        row: 57
+        key: "cd4mem"
         parse: string
       cd8t:
-        row: 58
+        key: "cd8t"
         parse: string
       cd8mem:
-        row: 59
+        key: "cd8mem"
         parse: string
       cd8nv:
-        row: 60
+        key: "cd8nv"
         parse: string
       nontcell:
-        row: 61
+        key: "nontcell"
         parse: string
       arraytypes:
-        row: 62
+        key: "arraytypes"
         parse: string
-    id-row: 40
 - id: GSE180970
   title: 'Umbilical cord blood artificial mixtures validation dataset: An Enhanced
     DNA Methylation Library for Deconvoluting Peripheral Blood'
@@ -1219,30 +1185,28 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE180nnn/GSE180970/matrix/GSE180970_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    matrix-start: 78
     metadata:
       cd4t:
-        row: 47
+        key: "cd4t"
         parse: string
       cd8t:
-        row: 48
+        key: "cd8t"
         parse: string
       bcell:
-        row: 49
+        key: "bcell"
         parse: string
       nk:
-        row: 50
+        key: "nk"
         parse: string
       mono:
-        row: 51
+        key: "mono"
         parse: string
       neu:
-        row: 52
+        key: "neu"
         parse: string
       arraytypes:
-        row: 53
+        key: "arraytypes"
         parse: string
-    id-row: 39
 - id: GSE182379
   title: '12-cell-type artificial mixtures validation dataset: An Enhanced DNA Methylation
     Library for Deconvoluting Peripheral Blood'
@@ -1266,44 +1230,42 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182379/matrix/GSE182379_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 39
-    matrix-start: 83
     metadata:
       cd4nv:
-        row: 47
+        key: "cd4nv"
         parse: string
       cd4mem:
-        row: 48
+        key: "cd4mem"
         parse: string
       treg:
-        row: 49
+        key: "treg"
         parse: string
       cd8nv:
-        row: 50
+        key: "cd8nv"
         parse: string
       cd8mem:
-        row: 51
+        key: "cd8mem"
         parse: string
       bnv:
-        row: 52
+        key: "bnv"
         parse: string
       bmem:
-        row: 53
+        key: "bmem"
         parse: string
       nk:
-        row: 54
+        key: "nk"
         parse: string
       mono:
-        row: 55
+        key: "mono"
         parse: string
       neu:
-        row: 56
+        key: "neu"
         parse: string
       eos:
-        row: 57
+        key: "eos"
         parse: string
       bas:
-        row: 58
+        key: "bas"
         parse: string
 - id: GSE106648
   title: Differential DNA methylation in Multiple Sclerosis
@@ -1316,23 +1278,21 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE106nnn/GSE106648/matrix/GSE106648_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 29
-    matrix-start: 61
     metadata:
       disease_status:
-        row: 37
+        key: "disease status"
         parse: string
       sex:
-        row: 38
+        key: "gender"
         parse: sex
       age:
-        row: 39
+        key: "age"
         parse: numeric
       smoking_status:
-        row: 40
+        key: "smoking status"
         parse: string
       tissue:
-        row: 41
+        key: "tissue"
         parse: string
 - id: GSE120307
   title: Genome-wide DNA methylation analysis in peripheral blood of monozygotic twins
@@ -1351,23 +1311,21 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE120nnn/GSE120307/matrix/GSE120307_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 29
-    matrix-start: 63
     metadata:
       tissue:
-        row: 37
+        key: "tissue"
         parse: string
       pair_number:
-        row: 38
+        key: "pair number"
         parse: string
       sex:
-        row: 39
+        key: "gender"
         parse: sex
       age:
-        row: 40
+        key: "age"
         parse: numeric
       diagnosis:
-        row: 41
+        key: "diagnosis"
         parse: string
 - id: GSE134429
   title: Inflammatory Cytokines shape a Changing DNA Methylome in Monocytes Mirroring
@@ -1383,26 +1341,24 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE134nnn/GSE134429/matrix/GSE134429_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 41
-    matrix-start: 79
     metadata:
       das28:
-        row: 49
+        key: "das28"
         parse: string
       sex:
-        row: 50
+        key: "sex"
         parse: sex
       age:
-        row: 51
+        key: "age"
         parse: numeric
       patient_cohort:
-        row: 52
+        key: "patient cohort"
         parse: string
       donor:
-        row: 53
+        key: "donor"
         parse: string
       batch:
-        row: 54
+        key: "batch"
         parse: string
 - id: GSE151278
   title: Genome-wide DNA methylation analysis of peripheral blood samples of moderate-to-severe
@@ -1423,26 +1379,24 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE151nnn/GSE151278/matrix/GSE151278_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 33
-    matrix-start: 70
     metadata:
       sex:
-        row: 41
+        key: "gender"
         parse: sex
       tissue:
-        row: 42
+        key: "tissue"
         parse: string
       disease_state:
-        row: 43
+        key: "disease state"
         parse: string
       response:
-        row: 44
+        key: "response"
         parse: string
       age:
-        row: 46
+        key: "age"
         parse: numeric
       biological_drug:
-        row: 47
+        key: "biological drug"
         parse: string
 - id: GSE164056
   title: DNA Methylation Differences Associated with Social Anxiety Disorder and Early
@@ -1472,26 +1426,24 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164056/matrix/GSE164056_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 36
-    matrix-start: 72
     metadata:
       age:
-        row: 44
+        key: "age"
         parse: numeric
       sex:
-        row: 45
+        key: "sex"
         parse: sex
       sad:
-        row: 46
+        key: "sad"
         parse: string
       ela:
-        row: 47
+        key: "ela"
         parse: string
       lsas_total:
-        row: 48
+        key: "lsas_total"
         parse: string
       ctq_total:
-        row: 49
+        key: "ctq_total"
         parse: string
 - id: GSE166611
   title: Trait related and differential DNA Methylation in obese and normal weight
@@ -1509,29 +1461,27 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE166nnn/GSE166611/matrix/GSE166611_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 31
-    matrix-start: 69
     metadata:
       sex:
-        row: 39
+        key: "gender"
         parse: sex
       age:
-        row: 40
+        key: "age"
         parse: numeric
       bmi:
-        row: 41
+        key: "bmi"
         parse: string
       ac:
-        row: 42
+        key: "ac"
         parse: string
       fm:
-        row: 43
+        key: "fm"
         parse: string
       fm%:
-        row: 44
+        key: "fm%"
         parse: string
       cell_type:
-        row: 45
+        key: "cell type"
         parse: string
 - id: GSE20236
   title: Human Aging-associated DNA Hypermethylation Occurs Preferentially at Bivalent
@@ -1555,17 +1505,15 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE20nnn/GSE20236/matrix/GSE20236_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 40
-    matrix-start: 72
     metadata:
       age:
-        row: 48
+        key: "age"
         parse: numeric
       sex:
-        row: 49
+        key: "gender"
         parse: sex
       tissue:
-        row: 50
+        key: "tissue"
         parse: string
 - id: GSE32148
   title: DNA methylation in peripheral blood from individuals with Crohns' disease
@@ -1583,23 +1531,21 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE32nnn/GSE32148/matrix/GSE32148_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 32
-    matrix-start: 67
     metadata:
       sex:
-        row: 40
+        key: "gender"
         parse: sex
       age:
-        row: 41
+        key: "age (y)"
         parse: numeric
       tissue:
-        row: 42
+        key: "tissue"
         parse: string
       disease_state:
-        row: 43
+        key: "disease state"
         parse: string
       twin:
-        row: 44
+        key: "twin"
         parse: string
 - id: GSE41037
   title: Aging effects on DNA methylation modules in blood tissue
@@ -1617,41 +1563,39 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE41nnn/GSE41037/matrix/GSE41037_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 33
-    matrix-start: 75
     metadata:
       sex:
-        row: 41
+        key: "gender"
         parse: sex
       age:
-        row: 42
+        key: "age"
         parse: numeric
       diseasestatus:
-        row: 43
+        key: "diseasestatus"
         parse: string
       tissue:
-        row: 44
+        key: "tissue"
         parse: string
       used_in_analysis:
-        row: 45
+        key: "used_in_analysis"
         parse: string
       dataset:
-        row: 46
+        key: "dataset"
         parse: string
       plate:
-        row: 47
+        key: "plate"
         parse: string
       sentrixbarcode:
-        row: 48
+        key: "sentrixbarcode"
         parse: string
       sentrixposition:
-        row: 49
+        key: "sentrixposition"
         parse: string
       wellid:
-        row: 50
+        key: "wellid"
         parse: string
       trackingsheet:
-        row: 51
+        key: "trackingsheet"
         parse: string
 - id: GSE49904
   title: Differential DNA methylation with age displays both common and dynamic features
@@ -1663,38 +1607,36 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE49nnn/GSE49904/matrix/GSE49904_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 37
-    matrix-start: 77
     metadata:
       sex:
-        row: 45
+        key: "gender"
         parse: sex
       age:
-        row: 46
+        key: "age (yrs)"
         parse: numeric
       ethnicity:
-        row: 47
+        key: "ethnicity"
         parse: string
       sentrix_barcode:
-        row: 48
+        key: "sentrix barcode"
         parse: string
       primary_diagnosis:
-        row: 49
+        key: "primary diagnosis"
         parse: string
       smoking_history:
-        row: 50
+        key: "smoking history"
         parse: string
       alcohol_history:
-        row: 51
+        key: "alcohol history"
         parse: string
       height_(inch):
-        row: 52
+        key: "height (inch)"
         parse: string
       weight_(lb):
-        row: 53
+        key: "weight (lb)"
         parse: string
       tissue:
-        row: 54
+        key: "tissue"
         parse: string
 - id: GSE50660
   title: Cigarette Smoking Reduces DNA Methylation Levels at Multiple Genomic Loci
@@ -1719,20 +1661,18 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50660/matrix/GSE50660_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 50
-    matrix-start: 83
     metadata:
       smoking_(0,_1_and_2,_which_represent_never,_former_and_current_smokers):
-        row: 58
+        key: "smoking (0, 1 and 2, which represent never, former and current smokers)"
         parse: string
       age:
-        row: 59
+        key: "age"
         parse: numeric
       sex:
-        row: 60
+        key: "gender"
         parse: sex
       tissue:
-        row: 61
+        key: "tissue"
         parse: string
 - id: GSE53740
   title: An Epigenetic Signature in Peripheral Blood Associated with Neurodegenerative
@@ -1750,14 +1690,12 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53740/matrix/GSE53740_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 47
-    matrix-start: 88
     metadata:
       diagnosis:
-        row: 55
+        key: "diagnosis"
         parse: string
       sex:
-        row: 56
+        key: "gender"
         parse: sex
       race:
         key: "race"
@@ -1791,74 +1729,72 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53840/matrix/GSE53840_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 39
-    matrix-start: 95
     metadata:
       sex:
-        row: 47
+        key: "gender"
         parse: sex
       tissue:
-        row: 48
+        key: "tissue"
         parse: string
       age:
-        row: 53
+        key: "age (yrs)"
         parse: numeric
       hivstatus:
-        row: 51
+        key: "hivstatus"
         parse: string
       hiv.viral.load:
-        row: 52
+        key: "hiv.viral.load"
         parse: string
       bmi:
-        row: 54
+        key: "bmi"
         parse: string
       nadir.cd4:
-        row: 55
+        key: "nadir.cd4"
         parse: string
       cd8tcellperc:
-        row: 56
+        key: "cd8tcellperc"
         parse: string
       cd4tcellperc:
-        row: 57
+        key: "cd4tcellperc"
         parse: string
       cd3tcellperc:
-        row: 58
+        key: "cd3tcellperc"
         parse: string
       lymphocytesperc:
-        row: 59
+        key: "lymphocytesperc"
         parse: string
       whitebloodcellperc:
-        row: 60
+        key: "whitebloodcellperc"
         parse: string
       granulocyteperc:
-        row: 61
+        key: "granulocyteperc"
         parse: string
       monocytesperc:
-        row: 62
+        key: "monocytesperc"
         parse: string
       lymphocyteabscount:
-        row: 63
+        key: "lymphocyteabscount"
         parse: string
       cd8tcellabscount:
-        row: 64
+        key: "cd8tcellabscount"
         parse: string
       cd4tcellabscount:
-        row: 65
+        key: "cd4tcellabscount"
         parse: string
       cd3tcellabscount:
-        row: 66
+        key: "cd3tcellabscount"
         parse: string
       ratiocd4vscd8:
-        row: 67
+        key: "ratiocd4vscd8"
         parse: string
       ratiocd38moleculesvscd8tcells:
-        row: 68
+        key: "ratiocd38moleculesvscd8tcells"
         parse: string
       samplechips12:
-        row: 69
+        key: "samplechips12"
         parse: string
       stripe:
-        row: 70
+        key: "stripe"
         parse: string
 - id: GSE67705
   title: Methylome-wide analysis of chronic HIV infected patients and healthy controls
@@ -1880,8 +1816,6 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE67nnn/GSE67705/matrix/GSE67705_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 49
-    matrix-start: 85
     metadata:
       sex:
         key: "gender"
@@ -1912,47 +1846,45 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE67nnn/GSE67751/matrix/GSE67751_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 32
-    matrix-start: 81
     metadata:
       tissue:
-        row: 40
+        key: "tissue"
         parse: string
       age:
-        row: 46
+        key: "age"
         parse: numeric
       hivstatus:
-        row: 42
+        key: "hivstatus"
         parse: string
       sex:
-        row: 43
+        key: "gender"
         parse: sex
       exhausted_cd8t_cells:
-        row: 47
+        key: "exhausted cd8t cells"
         parse: string
       "na\xEFve_cd8_t_cells":
-        row: 48
+        key: "na\xEFve cd8 t cells"
         parse: string
       "na\xEFve_cd4_t_cells":
-        row: 49
+        key: "na\xEFve cd4 t cells"
         parse: string
       cd8_t_cells:
-        row: 50
+        key: "cd8 t cells"
         parse: string
       cd4_t_cells:
-        row: 51
+        key: "cd4 t cells"
         parse: string
       natural_killer:
-        row: 52
+        key: "natural killer"
         parse: string
       b_cells:
-        row: 53
+        key: "b cells"
         parse: string
       monocytes:
-        row: 54
+        key: "monocytes"
         parse: string
       granulocytes:
-        row: 55
+        key: "granulocytes"
         parse: string
 - id: GSE77445
   title: Genome-wide DNA methylation levels and altered cortisol stress reactivity
@@ -1975,50 +1907,48 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE77nnn/GSE77445/matrix/GSE77445_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 30
-    matrix-start: 75
     metadata:
       race:
-        row: 38
+        key: "race"
         parse: string
       sex:
-        row: 39
+        key: "gender"
         parse: sex
       age:
-        row: 40
+        key: "age"
         parse: numeric
       cortisol_stress_response_area_under_the_curve_(auc)_with_respect_to_the_increase:
-        row: 41
+        key: "cortisol stress response area under the curve (auc) with respect to the increase"
         parse: string
       total_score_on_the_childhood_trauma_questionnaire:
-        row: 42
+        key: "total score on the childhood trauma questionnaire"
         parse: string
       total_score_on_the_life_stressor_checklist-_revised:
-        row: 43
+        key: "total score on the life stressor checklist- revised"
         parse: string
       cd8_t_cell_proportion:
-        row: 44
+        key: "cd8 t cell proportion"
         parse: string
       monocytes_cell_proportion:
-        row: 45
+        key: "monocytes cell proportion"
         parse: string
       natural_killer_cell_proportion:
-        row: 46
+        key: "natural killer cell proportion"
         parse: string
       cd4_t_cell_proportion:
-        row: 47
+        key: "cd4 t cell proportion"
         parse: string
       bcell_proportion:
-        row: 48
+        key: "bcell proportion"
         parse: string
       granulocytes_cell_proportion:
-        row: 49
+        key: "granulocytes cell proportion"
         parse: string
       sentrix:
-        row: 50
+        key: "sentrix"
         parse: string
       position:
-        row: 51
+        key: "position"
         parse: string
 - id: GSE85311
   title: Epigenetic patterns with aging and exercise are associated with indicators
@@ -2035,17 +1965,15 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE85nnn/GSE85311/matrix/GSE85311_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 34
-    matrix-start: 70
     metadata:
       age:
-        row: 42
+        key: "age"
         parse: numeric
       sex:
-        row: 43
+        key: "sex"
         parse: sex
       training_status:
-        row: 44
+        key: "training status"
         parse: string
 - id: GSE96879
   title: 'Epigenome-Wide Methylation Profile in sustemic lupus erythematosus: Impact
@@ -2063,20 +1991,18 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96879/matrix/GSE96879_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 32
-    matrix-start: 81
     metadata:
       ethnicity:
-        row: 40
+        key: "ethnicity"
         parse: string
       disease_state:
-        row: 41
+        key: "disease state"
         parse: string
       sledai_score:
-        row: 42
+        key: "sledai score"
         parse: string
       age:
-        row: 43
+        key: "age"
         parse: numeric
 - id: GSE99624
   title: Primary osteoporosis is not reflected by disease-specific DNA methylation
@@ -2100,23 +2026,21 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE99nnn/GSE99624/matrix/GSE99624_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 35
-    matrix-start: 71
     metadata:
       donor_id:
-        row: 43
+        key: "donor id"
         parse: string
       sex:
-        row: 44
+        key: "gender"
         parse: sex
       disease_state:
-        row: 45
+        key: "disease state"
         parse: string
       age:
-        row: 46
+        key: "age"
         parse: numeric
       tissue:
-        row: 47
+        key: "tissue"
         parse: string
 - id: Covid19_Gisby_Serum
   title: Longitudinal Olink Serum Proteomics COVID-19
