@@ -93,8 +93,9 @@ def compute_age_group_stats(datasets, cpg_site, age_bins=5):
         group_data = combined_data[combined_data["age_group"] == age_group]
 
         # Separate data by sex within the age group
-        male_data = group_data[group_data["sex"] == "2"]["methylation"]
-        female_data = group_data[group_data["sex"] == "1"]["methylation"]
+        # Biolearn standard: 0 for female, 1 for male (see metadata.py)
+        male_data = group_data[group_data["sex"] == 1]["methylation"]
+        female_data = group_data[group_data["sex"] == 0]["methylation"]
 
         # Calculate statistics
         stats_row = {

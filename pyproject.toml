@@ -5,10 +5,9 @@ build-backend = "hatchling.build"
 [project]
 name = "biolearn"
 description = "Machine learning for biomarkers computing"
-long_description = { file = "README.rst" }
 authors = [{ name = "Biolearn developers" }]
 maintainers = [{ name = "Martin Perez-Guevara", email = "mperezguevara@gmail.com" }]
-readme = "README.rst"
+readme = "README.md"
 license = { text = "new BSD" }
 
 requires-python = ">=3.10"
@@ -20,10 +19,9 @@ dependencies = [
   "appdirs",
   "pyyaml",
   "scipy",
-  "cvxpy",
+  "cvxpy>=1.4",
   "xlrd",
   "openpyxl",
-  "ecos",
   "matplotlib",
   "scikit-learn"
 ]
@@ -33,16 +31,24 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "License :: OSI Approved",
-  "Programming Language :: C",
   "Programming Language :: Python",
   "Topic :: Software Development",
   "Topic :: Scientific/Engineering",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
 
 dynamic = ["version"]
+
+[project.urls]
+Documentation = "https://bio-learn.github.io/"
+Source = "https://github.com/bio-learn/biolearn"
+Issues = "https://github.com/bio-learn/biolearn/issues"
+Discord = "https://discord.gg/wZH85WRTxN"
 
 [project.optional-dependencies]
 # For running unit and docstring tests
@@ -55,8 +61,8 @@ test = [
 plotting = ["matplotlib>=3.3.0", "seaborn>=0.13.0"]
 # Examples external dependencies
 examples = ["lifelines"]
-# Required for GP-age clock (Gaussian Process regression)
-gpage = ["gpy>=1.10.0"]
+# Required for AltumAge (PyTorch neural network clock)
+altumage = ["torch"]
 # Requirements necessary for building the documentation
 doc = [
     "biolearn[plotting,examples]",
@@ -77,10 +83,9 @@ doc = [
 ]
 # A combination of dependencies useful for developers
 dev = [
-	"biolearn[test,plotting,examples,doc,gpage]",
+	"biolearn[test,plotting,examples,doc,altumage]",
 	"jupyterlab",
 	"scikit-learn",
-	"torch",
 	"torchvision"
 ]
 

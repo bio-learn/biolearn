@@ -16,8 +16,8 @@ from biolearn.model import (
     GPAgeModel,
 )
 from biolearn.imputation import (
-    hybrid_impute,
-    impute_from_average,
+    checked_hybrid_impute,
+    checked_impute_from_average,
     impute_with_center,
 )
 from biolearn.util import get_data_file
@@ -106,7 +106,7 @@ class ModelGallery:
         elif imputation_method == "averaging":
             return ImputationDecorator(
                 model_instance,
-                lambda dnam, cpgs: impute_from_average(dnam, cpgs),
+                checked_impute_from_average,
             )
         elif imputation_method == "dunedin":
             # DunedinPACE method
@@ -115,7 +115,9 @@ class ModelGallery:
             gold_averages = df["mean"]
             return ImputationDecorator(
                 model_instance,
-                lambda dnam, cpgs: hybrid_impute(dnam, gold_averages, cpgs),
+                lambda dnam, cpgs: checked_hybrid_impute(
+                    dnam, gold_averages, cpgs
+                ),
             )
         elif imputation_method == "sesame_450k":
             # Sesame method for 450k arrays
@@ -124,7 +126,9 @@ class ModelGallery:
             gold_medians = df["median"]
             return ImputationDecorator(
                 model_instance,
-                lambda dnam, cpgs: hybrid_impute(dnam, gold_medians, cpgs),
+                lambda dnam, cpgs: checked_hybrid_impute(
+                    dnam, gold_medians, cpgs
+                ),
             )
         elif imputation_method == "altumage_center":
             # AltumAge-specific imputation using the center reference values

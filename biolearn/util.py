@@ -3,9 +3,12 @@ import hashlib
 import requests
 from urllib.parse import urlparse
 import shutil
+import tempfile
+import time
 import appdirs
 import pandas as pd
 from importlib.resources import open_text
+from urllib3.exceptions import HTTPError
 
 
 def getOlinkManifest():
@@ -156,7 +159,52 @@ def is_url(s):
         bool: True if the string is a URL, False otherwise.
     """
     parsed = urlparse(s)
+
+    if len(parsed.scheme) == 1 and parsed.scheme.isalpha():
+        return False
+
     return bool(parsed.scheme)
+
+
+def _download(url, out_file):
+    """Download a file, continuing where it stopped when the connection drops.
+
+    Gives up after five failures in a row without getting any further.
+    """
+    # "identity" asks for the file as it is, not compressed for the transfer
+    headers = {"Accept-Encoding": "identity"}
+    furthest = failures = 0
+    while True:
+        start = out_file.tell()
+        if start:
+            headers["Range"] = f"bytes={start}-"
+        try:
+            with requests.get(
+                url, headers=headers, stream=True, timeout=60
+            ) as response:
+                response.raise_for_status()
+                if start and response.status_code != 206:
+                    start = out_file.seek(0)
+                    out_file.truncate()
+                # Only continue as long as the server has the same file
+                for version in ("Last-Modified", "ETag"):
+                    if version in response.headers:
+                        headers["If-Range"] = response.headers[version]
+                shutil.copyfileobj(response.raw, out_file)
+                length = response.headers.get("Content-Length")
+            if not length or out_file.tell() == start + int(length):
+                return
+            error = "The connection was closed early"
+        except (requests.RequestException, HTTPError) as e:
+            status = getattr(getattr(e, "response", None), "status_code", 500)
+            if status < 500 and status != 429:
+                raise
+            error = e
+        failures = 1 if out_file.tell() > furthest else failures + 1
+        furthest = max(furthest, out_file.tell())
+        if failures == 5:
+            raise requests.ConnectionError(error)
+        time.sleep(2**failures)
 
 
 def cached_download(url_or_filepath):
@@ -188,16 +236,17 @@ def cached_download(url_or_filepath):
         filepath = os.path.join(download_path, filename)
 
         if not os.path.exists(filepath):
-            # Download the file if it doesn't already exist locally
-            try:
-                response = requests.get(url, stream=True)
-                response.raise_for_status()  # Check for HTTP errors
-                with open(filepath, "wb") as out_file:
-                    shutil.copyfileobj(response.raw, out_file)
-            except requests.RequestException as e:
-                raise Exception(
-                    f"Failed to download the file from {url}. Error: {e}"
-                )
+            # Only a complete download is moved into place
+            with tempfile.TemporaryDirectory(dir=download_path) as folder:
+                part = os.path.join(folder, filename)
+                try:
+                    with open(part, "wb") as out_file:
+                        _download(url, out_file)
+                except requests.RequestException as e:
+                    raise Exception(
+                        f"Failed to download the file from {url}. Error: {e}"
+                    ) from e
+                os.replace(part, filepath)
     else:
         if not os.path.exists(url_or_filepath):
             raise FileNotFoundError(

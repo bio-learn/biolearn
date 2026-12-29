@@ -1,11 +1,21 @@
+import gzip
+import json
 import os
 import cvxpy as cp
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    _TORCH_AVAILABLE = True
+except ImportError:
+    _TORCH_AVAILABLE = False
+from scipy.linalg import solve
 from scipy.optimize import minimize_scalar
+from sklearn.gaussian_process.kernels import RBF
 from sklearn.linear_model import LinearRegression
 import requests
 import io
@@ -15,6 +25,8 @@ from typing import Optional, Dict, Any, Union
 
 from biolearn.data_library import GeoData
 from biolearn.dunedin_pace import dunedin_pace_normalization
+from biolearn.imputation import check_coverage
+from biolearn.metadata import standardize_sex
 from biolearn.util import get_data_file
 
 
@@ -27,7 +39,7 @@ def anti_trafo(x, adult_age=20):
 
 def preprocess_pasta(df):
     df = df.loc[~df.index.duplicated(keep="first")]  # keep first duplicate
-    genes = pd.read_csv("biolearn/data/Pasta.csv", index_col=0).index
+    genes = pd.read_csv(get_data_file("Pasta.csv"), index_col=0).index
     out = df.reindex(genes)  # select and order genes
     med = np.nanmedian(out.to_numpy())
     out = out.fillna(med)  # fill NA by overall median
@@ -595,7 +607,7 @@ model_definitions = {
         "model": {
             "type": "SexEstimationModel",
             "file": "estimateSex.csv",
-            "default_imputation": "averaging",
+            "default_imputation": "none",
         },
     },
     "EpiTOC1": {
@@ -934,6 +946,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "TranscriptomicPrediction.csv",
+            "default_imputation": "none",
             "preprocess": lambda rna_data: preprocess_rna(
                 map_ensembl_to_gene(rna_data)
             ),
@@ -1098,6 +1111,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "Pasta.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum * -4.76348378687217
             - 0.0502893445253186 * -4.76348378687217,
@@ -1116,6 +1130,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "REG.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum + 140.272578432562,
         },
@@ -1127,170 +1142,199 @@ model_definitions = {
 }
 
 
-class AltumAgeNeuralNetwork(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.linear1 = nn.Linear(20318, 32)
-        self.linear2 = nn.Linear(32, 32)
-        self.linear3 = nn.Linear(32, 32)
-        self.linear4 = nn.Linear(32, 32)
-        self.linear5 = nn.Linear(32, 32)
-        self.linear6 = nn.Linear(32, 1)
+if _TORCH_AVAILABLE:
 
-        self.bn1 = nn.BatchNorm1d(20318, eps=0.001, momentum=0.99)
-        self.bn2 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
-        self.bn3 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
-        self.bn4 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
-        self.bn5 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
-        self.bn6 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
+    class AltumAgeNeuralNetwork(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.linear1 = nn.Linear(20318, 32)
+            self.linear2 = nn.Linear(32, 32)
+            self.linear3 = nn.Linear(32, 32)
+            self.linear4 = nn.Linear(32, 32)
+            self.linear5 = nn.Linear(32, 32)
+            self.linear6 = nn.Linear(32, 1)
 
-    def forward(self, x):
-        x = self.bn1(x)
-        x = self.linear1(x)
-        x = F.selu(x)
+            self.bn1 = nn.BatchNorm1d(20318, eps=0.001, momentum=0.99)
+            self.bn2 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
+            self.bn3 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
+            self.bn4 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
+            self.bn5 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
+            self.bn6 = nn.BatchNorm1d(32, eps=0.001, momentum=0.99)
 
-        x = self.bn2(x)
-        x = self.linear2(x)
-        x = F.selu(x)
+        def forward(self, x):
+            x = self.bn1(x)
+            x = self.linear1(x)
+            x = F.selu(x)
 
-        x = self.bn3(x)
-        x = self.linear3(x)
-        x = F.selu(x)
+            x = self.bn2(x)
+            x = self.linear2(x)
+            x = F.selu(x)
 
-        x = self.bn4(x)
-        x = self.linear4(x)
-        x = F.selu(x)
+            x = self.bn3(x)
+            x = self.linear3(x)
+            x = F.selu(x)
 
-        x = self.bn5(x)
-        x = self.linear5(x)
-        x = F.selu(x)
+            x = self.bn4(x)
+            x = self.linear4(x)
+            x = F.selu(x)
 
-        x = self.bn6(x)
-        x = self.linear6(x)
-        return x
+            x = self.bn5(x)
+            x = self.linear5(x)
+            x = F.selu(x)
 
+            x = self.bn6(x)
+            x = self.linear6(x)
+            return x
 
-class AltumAgeModel:
-    def __init__(self, weights_path=None, preprocess_file_path=None):
-        self.model = AltumAgeNeuralNetwork()
-        self.model.eval()
-        self._weights_loaded = False
-        self.center = None
-        self.scale = None
-        self.reference = None
-
-        if preprocess_file_path:
-            if not os.path.isabs(preprocess_file_path):
-                preprocess_file_path = get_data_file(preprocess_file_path)
-            preprocess_df = pd.read_csv(
-                preprocess_file_path, index_col=0
-            )  # Ensure CpG_site is the index
-            self.center = torch.tensor(
-                preprocess_df["center"].values, dtype=torch.float32
-            )
-            self.scale = torch.tensor(
-                preprocess_df["scale"].values, dtype=torch.float32
-            )
-            self.reference = (
-                preprocess_df.index.tolist()
-            )  # Convert index to a list of CpG site names
-
-        if weights_path:
-            self.load_pytorch_weights(weights_path)
-
-    def load_pytorch_weights(self, weights_path: str):
-        p = weights_path
-        if not os.path.isabs(p):
-            p = get_data_file(p)
-        if not os.path.exists(p):
-            print(
-                f"Warning: Weights file {p} does not exist. Model will be initialized with random weights."
-            )
+    class AltumAgeModel:
+        def __init__(self, weights_path=None, preprocess_file_path=None):
+            self.model = AltumAgeNeuralNetwork()
+            self.model.eval()
             self._weights_loaded = False
-            return
-        sd = torch.load(p, map_location="cpu", weights_only=False)
-        if isinstance(sd, dict) and "state_dict" in sd:
-            sd = sd["state_dict"]
-        elif (
-            isinstance(sd, dict)
-            and "model" in sd
-            and isinstance(sd["model"], dict)
-        ):
-            sd = sd["model"]
-        self.model.load_state_dict(sd, strict=True)
-        self._weights_loaded = True
+            self.center = None
+            self.scale = None
+            self.reference = None
 
-    def predict(self, geo_data):
-        """
-        Predicts the output using the AltumAgeModel.
+            if preprocess_file_path:
+                if not os.path.isabs(preprocess_file_path):
+                    preprocess_file_path = get_data_file(preprocess_file_path)
+                preprocess_df = pd.read_csv(
+                    preprocess_file_path, index_col=0
+                )  # Ensure CpG_site is the index
+                self.center = torch.tensor(
+                    preprocess_df["center"].values, dtype=torch.float32
+                )
+                self.scale = torch.tensor(
+                    preprocess_df["scale"].values, dtype=torch.float32
+                )
+                self.reference = (
+                    preprocess_df.index.tolist()
+                )  # Convert index to a list of CpG site names
 
-        Args:
-            geo_data (GeoData): A GeoData object containing metadata and dnam attributes.
+            if weights_path:
+                self.load_pytorch_weights(weights_path)
 
-        Returns:
-            pd.DataFrame: Predictions from the model with a column named "Predicted".
-        """
-        if self.reference is None or self.center is None or self.scale is None:
-            raise RuntimeError("AltumAge preprocessing parameters missing.")
-        if not self._weights_loaded:
-            raise RuntimeError(
-                "AltumAge used without loaded weights. Please provide AltumAge.pt file."
-            )
-        # Access the DNA methylation data from the GeoData object
-        df = geo_data.dnam.fillna(0)
-        # Ensure the input DataFrame contains all required CpG sites
-        required_cpgs = self.methylation_sites()
-        missing_cpgs = set(required_cpgs) - set(df.index)
-        if missing_cpgs:
-            print(
-                f"{len(missing_cpgs)} CpGs missing in input; filling with 0."
-            )
+        def load_pytorch_weights(self, weights_path: str):
+            p = weights_path
+            if not os.path.isabs(p):
+                p = get_data_file(p)
+            if not os.path.exists(p):
+                print(
+                    f"Warning: Weights file {p} does not exist. Model will be initialized with random weights."
+                )
+                self._weights_loaded = False
+                return
+            sd = torch.load(p, map_location="cpu", weights_only=False)
+            if isinstance(sd, dict) and "state_dict" in sd:
+                sd = sd["state_dict"]
+            elif (
+                isinstance(sd, dict)
+                and "model" in sd
+                and isinstance(sd["model"], dict)
+            ):
+                sd = sd["model"]
+            self.model.load_state_dict(sd, strict=True)
+            self._weights_loaded = True
 
-        # Align input data with the reference CpG sites
-        df = df.reindex(
-            self.reference, fill_value=0
-        )  # Fill missing CpG sites with 0
+        def predict(self, geo_data):
+            """
+            Predicts the output using the AltumAgeModel.
 
-        # # Convert input DataFrame to a PyTorch tensor
-        X = torch.tensor(
-            df.values.T, dtype=torch.float32
-        )  # Transpose to match sample orientation
+            Args:
+                geo_data (GeoData): A GeoData object containing metadata and dnam attributes.
 
-        if self.center is not None and self.scale is not None:
-            # Scale the input using the center and scale values
-            X = (X - self.center) / (self.scale + 1e-8)
-        # Pass the preprocessed input through the neural network
-        with torch.no_grad():
-            preds = self.model(X).squeeze().numpy()
+            Returns:
+                pd.DataFrame: Predictions from the model with a column named "Predicted".
+            """
+            if (
+                self.reference is None
+                or self.center is None
+                or self.scale is None
+            ):
+                raise RuntimeError(
+                    "AltumAge preprocessing parameters missing."
+                )
+            if not self._weights_loaded:
+                raise RuntimeError(
+                    "AltumAge used without loaded weights. Please provide AltumAge.pt file."
+                )
+            # Access the DNA methylation data from the GeoData object
+            df = geo_data.dnam.fillna(0)
+            # Ensure the input DataFrame contains all required CpG sites
+            required_cpgs = self.methylation_sites()
+            missing_cpgs = set(required_cpgs) - set(df.index)
+            if missing_cpgs:
+                print(
+                    f"{len(missing_cpgs)} CpGs missing in input; filling with 0."
+                )
 
-        # Return predictions as a DataFrame
-        return pd.DataFrame(preds, index=df.columns, columns=["Predicted"])
+            # Align input data with the reference CpG sites
+            df = df.reindex(
+                self.reference, fill_value=0
+            )  # Fill missing CpG sites with 0
 
-    @classmethod
-    def from_definition(cls, clock_definition):
-        """
-        Creates an instance of AltumAgeModel from a model definition.
-        Args:
-            clock_definition (dict): The model definition containing file paths.
-        Returns:
-            AltumAgeModel: An instance of the AltumAgeModel class.
-        """
-        model_def = clock_definition["model"]
+            # # Convert input DataFrame to a PyTorch tensor
+            X = torch.tensor(
+                df.values.T, dtype=torch.float32
+            )  # Transpose to match sample orientation
 
-        # Extract the file path for preprocessing
-        preprocess_file = get_data_file(model_def["file"])
-        weights_path = None
+            if self.center is not None and self.scale is not None:
+                # Scale the input using the center and scale values
+                X = (X - self.center) / (self.scale + 1e-8)
+            # Pass the preprocessed input through the neural network
+            with torch.no_grad():
+                preds = self.model(X).numpy()
 
-        try:
-            weights_path = get_data_file(model_def["weights"])
-        except Exception:
+            # Return predictions as a DataFrame
+            return pd.DataFrame(preds, index=df.columns, columns=["Predicted"])
+
+        @classmethod
+        def from_definition(cls, clock_definition):
+            """
+            Creates an instance of AltumAgeModel from a model definition.
+            Args:
+                clock_definition (dict): The model definition containing file paths.
+            Returns:
+                AltumAgeModel: An instance of the AltumAgeModel class.
+            """
+            model_def = clock_definition["model"]
+
+            # Extract the file path for preprocessing
+            preprocess_file = get_data_file(model_def["file"])
             weights_path = None
-        return cls(
-            weights_path=weights_path, preprocess_file_path=preprocess_file
-        )
 
-    def methylation_sites(self):
-        return list(self.reference)
+            try:
+                weights_path = get_data_file(model_def["weights"])
+            except Exception:
+                weights_path = None
+            return cls(
+                weights_path=weights_path, preprocess_file_path=preprocess_file
+            )
+
+        def methylation_sites(self):
+            return list(self.reference)
+
+else:
+
+    class AltumAgeModel:
+        """Placeholder used when torch isn't installed.
+
+        AltumAge needs torch for its neural network. Install it with
+        pip install biolearn[altumage] to use this model.
+        """
+
+        def __init__(self, *args, **kwargs):
+            raise ImportError(
+                "torch is required for AltumAgeModel. "
+                "Install with: pip install biolearn[altumage]"
+            )
+
+        @classmethod
+        def from_definition(cls, clock_definition):
+            raise ImportError(
+                "torch is required for AltumAgeModel. "
+                "Install with: pip install biolearn[altumage]"
+            )
 
 
 def quantile_normalize(df):
@@ -1349,6 +1393,9 @@ class DeconvolutionModel:
         # outputs:
         # cell_prop_estimate.value: ndarray vector of estimated cell type proportions
         def solve_qp(meth_vector, deconv_reference):
+            if pd.isna(meth_vector).any():
+                return np.full(deconv_reference.shape[1], np.nan)
+
             # define cell proportion variable being solved for
             cell_prop_estimate = cp.Variable(deconv_reference.shape[1])
 
@@ -1367,14 +1414,17 @@ class DeconvolutionModel:
             # create optimization problem
             problem = cp.Problem(objective, constraints)
 
-            # solve optimization problem
-            problem.solve(solver=cp.ECOS)
+            # Pin the solver explicitly: cvxpy's default choice depends on
+            # which solvers are installed, and this problem's optimum is
+            # flat enough that different solvers land on slightly different
+            # proportions (same objective, within 5e-9) without this pin.
+            problem.solve(solver=cp.CLARABEL)
 
-            # return result
-            return cell_prop_estimate.value
+            # the solver can return values just below zero
+            return np.clip(cell_prop_estimate.value, 0, 1)
 
-        # create copy of methylation matrix
-        meth = geo_data.dnam.copy()
+        check_coverage(geo_data.dnam, self.reference.index)
+        meth = geo_data.dnam[geo_data.dnam.index.isin(self.reference.index)]
 
         # check if missing values are present in methylation matrix
         if any(meth.isna().values.flatten()):
@@ -1382,8 +1432,15 @@ class DeconvolutionModel:
                 "WARNING: methylation data contains missing values. Rows with missing values will be removed"
             )
 
-        # omit rows with missing values
-        meth.dropna(inplace=True)
+        # omit rows with missing values, not counting samples without data
+        measured = meth.notna()
+        meth = meth[measured.loc[:, measured.any()].all(axis=1)]
+        if meth.empty:
+            raise ValueError(
+                "Every CpG site this model needs is missing in some sample. "
+                "Leave out samples with many gaps, then fill the rest, for "
+                'example with imputation_method="averaging".'
+            )
 
         # filter methylation array and reference to include only shared CpGs
         intersecting_cpgs = meth.index.intersection(self.reference.index)
@@ -1694,8 +1751,8 @@ class GrimageModel:
                 "GrimAge requires 'age' column in metadata (numeric age in years)"
             )
 
-        # Check for NaN sex values
-        sex_values = geo_data.metadata["sex"]
+        # Check for unknown sex values
+        sex_values = geo_data.metadata["sex"].apply(standardize_sex)
         if sex_values.isna().any():
             nan_samples = sex_values[sex_values.isna()].index.tolist()
             raise ValueError(
@@ -1714,16 +1771,16 @@ class GrimageModel:
                 f"Ensure all samples in methylation matrix have corresponding metadata entries."
             )
 
-        df = geo_data.dnam
-
-        # Transposing metadata so that its structure aligns with dnam (columns as samples)
-        transposed_metadata = geo_data.metadata.transpose()
+        # Work on a copy of the CpG rows the clock uses, so the rows added below
+        # (Age, Female, Intercept) don't end up in the caller's methylation matrix
+        needed = self.coefficients["var"]
+        needed = needed[needed.isin(geo_data.dnam.index)].unique()
+        df = geo_data.dnam.loc[needed].copy()
 
         # Add metadata rows to dnam DataFrame
-        df.loc["Age"] = transposed_metadata.loc["age"]
-        df.loc["Female"] = transposed_metadata.loc["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        female = (sex_values == 0).astype(int)
+        df.loc["Age"] = geo_data.metadata["age"]
+        df.loc["Female"] = female
         df.loc["Intercept"] = 1
 
         grouped = self.coefficients.groupby("Y.pred")
@@ -1743,9 +1800,7 @@ class GrimageModel:
                 all_data[name] = sub_clock_result
 
         all_data["Age"] = geo_data.metadata["age"]
-        all_data["Female"] = geo_data.metadata["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        all_data["Female"] = female
 
         all_data["COX"] = all_data.mul(cox_coefficients).sum(axis=1)
         age_key = "DNAmGrimAge"
@@ -1890,6 +1945,20 @@ class SexEstimationModel:
 
     def predict(self, geo_data):
         dnam_data = geo_data.dnam
+        check_coverage(dnam_data, self.coefficients.index)
+        # Without X or Y sites, every sample would look female
+        for chromosome in ["X", "Y"]:
+            sites = self.coefficients.index[
+                self.coefficients["pca"] == chromosome
+            ]
+            if dnam_data[dnam_data.index.isin(sites)].isna().all(axis=None):
+                raise ValueError(
+                    f"The data has no values for {chromosome} chromosome CpG "
+                    "sites, so sex can't be estimated. Some arrays don't "
+                    "measure them, and they are often removed before data is "
+                    "shared."
+                )
+
         # Find the common probes between the reference and the input data
         common_probes = dnam_data.index.intersection(self.coefficients.index)
         reference = self.coefficients.loc[common_probes]
@@ -1899,6 +1968,11 @@ class SexEstimationModel:
         autosomes = reference.loc[~reference["CHR"].isin(["X", "Y"])].index
         d_mean = dnam_data.loc[autosomes].mean(axis=0, skipna=True)
         d_std = dnam_data.loc[autosomes].std(axis=0, skipna=True)
+        if d_std.isna().all():
+            raise ValueError(
+                "Sex is estimated by comparing X and Y with the other "
+                "chromosomes, and the data has no values for those."
+            )
 
         # Normalize the data using Z-score normalization
         z_data = (
@@ -1929,6 +2003,23 @@ class SexEstimationModel:
             (pred_df["X"] < 0) & (pred_df["Y"] < 0), "predicted_sex"
         ] = "45,XO"
 
+        # No answer without most X sites. Y sites may be blank if X looks female,
+        # since some tools blank them for women.
+        measured = dnam_data.notna().groupby(reference["pca"]).mean()
+        unsure = (measured.loc["X"] < 0.6) | (
+            (measured.loc["Y"] < 0.6) & (pred_df["X"] < 0)
+        )
+        unsure = unsure | d_std.isna()
+        if unsure.any():
+            pred_df[unsure] = np.nan
+            names = pred_df.index[unsure]
+            more = ", ..." if len(names) > 3 else ""
+            warnings.warn(
+                f"No sex for {len(names)} of {len(unsure)} samples, because "
+                "too few of their X or Y sites have values "
+                f"({', '.join(map(str, names[:3]))}{more}).",
+                stacklevel=2,
+            )
         return pred_df
 
     def methylation_sites(self):
@@ -2243,22 +2334,25 @@ class GPAgeModel:
     def __init__(self, model_file, sites):
         self.model_file = model_file
         self._sites = sites
-        self._model = None
-        self._training_means = None
+        self._weights = None
 
     def _load_model(self):
-        if self._model is not None:
+        if self._weights is not None:
             return
-        try:
-            import GPy
-        except ImportError:
-            raise ImportError(
-                "GPy is required for GP-age models. "
-                "Install with: pip install biolearn[gpage]"
-            )
-        model_path = get_data_file(self.model_file)
-        self._model = GPy.models.GPRegression.load_model(model_path)
-        self._training_means = np.mean(self._model.X, axis=0)
+        # A saved GPy model: training data, RBF kernel and noise. Dividing by
+        # the kernel variance doesn't change the predictions.
+        with gzip.open(get_data_file(self.model_file)) as f:
+            saved = json.load(f)
+        self._training_data = np.array(saved["X"])
+        self._kernel = RBF(saved["kernel"]["lengthscale"][0])
+        covariance = self._kernel(self._training_data)
+        covariance[np.diag_indices_from(covariance)] += (
+            saved["likelihood"]["variance"][0] / saved["kernel"]["variance"][0]
+        )
+        self._training_means = self._training_data.mean(axis=0)
+        self._weights = solve(
+            covariance, saved["Y"], assume_a="pos", overwrite_a=True
+        )
 
     @classmethod
     def from_definition(cls, clock_definition):
@@ -2266,8 +2360,9 @@ class GPAgeModel:
         return cls(model_def["file"], model_def["sites"])
 
     def predict(self, geo_data):
-        self._load_model()
         dnam = geo_data.dnam
+        check_coverage(dnam, self._sites)
+        self._load_model()
         methylation_data = pd.DataFrame(
             np.nan, index=dnam.columns, columns=self._sites
         )
@@ -2278,7 +2373,7 @@ class GPAgeModel:
         if np.isnan(X).any():
             for i, mean_val in enumerate(self._training_means):
                 X[np.isnan(X[:, i]), i] = mean_val
-        predictions = self._model.predict(X)[0].squeeze()
+        predictions = self._kernel(X, self._training_data) @ self._weights
         return pd.DataFrame(
             predictions, index=dnam.columns, columns=["Predicted"]
         )

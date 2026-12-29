@@ -1,6 +1,11 @@
+import subprocess
+import sys
+import warnings
+import pandas as pd
 import pytest
-from biolearn.util import get_data_file
-from biolearn.model import LinearMethylationModel
+from biolearn.data_library import GeoData
+from biolearn.util import get_data_file, get_test_data_file
+from biolearn.model import LinearMethylationModel, model_definitions
 from biolearn.model_gallery import ModelGallery
 
 
@@ -85,3 +90,174 @@ def test_search_by_parameters():
     results = gallery.search(species="Human", tissue="Brain")
     assert len(results) == 1
     assert "SampleModel2" in results
+
+
+def test_imports_without_optional_dependencies():
+    # A plain install has neither torch nor seaborn. Run in a fresh
+    # interpreter because this one has already imported them.
+    code = """
+import sys
+
+class Blocked:
+    def find_spec(self, name, path=None, target=None):
+        if name in ("torch", "seaborn"):
+            raise ModuleNotFoundError(name)
+
+sys.meta_path.insert(0, Blocked())
+from biolearn.data_library import DataLibrary
+from biolearn.model_gallery import ModelGallery
+ModelGallery().get("Horvathv1")
+try:
+    ModelGallery().get("AltumAge")
+except ImportError as e:
+    assert "biolearn[altumage]" in str(e)
+else:
+    raise AssertionError("AltumAge loaded without torch")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def _sample_data():
+    data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
+    samples = data.dnam.columns[:4]
+    return GeoData(data.metadata.loc[samples], dnam=data.dnam[samples])
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        name
+        for name, definition in model_definitions.items()
+        if definition["model"]["type"]
+        not in (
+            "HurdleAPIModel",
+            "LinearMultipartProteomicModel",
+            "LinearTranscriptomicModel",
+        )
+    ],
+)
+def test_data_without_the_clocks_cpgs_raises(name):
+    data = GeoData(
+        pd.DataFrame({"age": [30.0], "sex": [0]}, index=["s1"]),
+        dnam=pd.DataFrame({"s1": [0.5]}, index=["not_a_cpg"]),
+    )
+    with pytest.raises(ValueError, match="CpG"):
+        ModelGallery().get(name).predict(data)
+
+
+@pytest.mark.parametrize(
+    "name", ["Horvathv1", "DeconvoluteBlood450K", "DownSyndrome"]
+)
+def test_cpgs_without_values_raise(name):
+    data = _sample_data()
+    data.dnam[:] = float("nan")
+    with pytest.raises(ValueError, match="have no values"):
+        ModelGallery().get(name).predict(data)
+
+
+def test_repeated_cpgs_raise():
+    data = _sample_data()
+    clock = ModelGallery().get("Horvathv1")
+    repeated = data.dnam.loc[clock.methylation_sites()[:5]]
+    data.dnam = pd.concat([data.dnam, repeated])
+    with pytest.raises(ValueError, match="more than one row"):
+        clock.predict(data)
+
+
+def test_deconvolution_raises_when_no_site_is_complete():
+    data = _sample_data()
+    data.dnam.iloc[::2, 0] = float("nan")
+    data.dnam.iloc[1::2, 1] = float("nan")
+    with pytest.raises(ValueError, match="missing in some sample"):
+        ModelGallery().get("DeconvoluteBlood450K").predict(data)
+
+
+@pytest.mark.parametrize(
+    "name", ["Horvathv1", "DunedinPACE", "GrimAgeV2", "DeconvoluteBlood450K"]
+)
+def test_failed_sample_does_not_change_other_results(name):
+    data = _sample_data()
+    failed, *good = data.dnam.columns
+    clock = ModelGallery().get(name)
+    alone = GeoData(data.metadata.loc[good], dnam=data.dnam[good])
+    # AgeAccelGrim is relative to a line fitted through every sample
+    expected = clock.predict(alone).drop(
+        columns="AgeAccelGrim", errors="ignore"
+    )
+    data.dnam[failed] = float("nan")
+    result = clock.predict(data).loc[good, expected.columns]
+    pd.testing.assert_frame_equal(result, expected, rtol=0, atol=1e-6)
+
+
+def test_warns_about_samples_with_too_little_data():
+    data = _sample_data()
+    clock = ModelGallery().get("Horvathv1")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        clock.predict(data)
+    data.dnam.iloc[:, 0] = float("nan")
+    with pytest.warns(UserWarning, match="1 of 4 samples .* lowest has 0%"):
+        clock.predict(data)
+
+
+def _sex_data():
+    data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
+    clock = ModelGallery().get("SexEstimation")
+    y = data.dnam.index.isin(
+        clock.coefficients.index[clock.coefficients["CHR"] == "Y"]
+    )
+    return data, clock, y
+
+
+def test_sex_estimation_raises_without_y_sites():
+    data, clock, y = _sex_data()
+    data.dnam = data.dnam[~y]
+    with pytest.raises(ValueError, match="no values for Y chromosome"):
+        clock.predict(data)
+
+
+def test_sex_estimation_when_y_sites_are_blank_for_women():
+    data, clock, y = _sex_data()
+    data.dnam.loc[y, data.metadata.index[data.metadata["sex"] == 0]] = None
+    expected = data.metadata["sex"].map({0: "Female", 1: "Male"})
+    result = clock.predict(data)["predicted_sex"]
+    assert (result == expected[result.index]).all()
+
+
+@pytest.mark.parametrize("blank", ["X", "Y", "all"])
+def test_sex_estimation_gives_no_answer_without_enough_data(blank):
+    data, clock, _ = _sex_data()
+    chromosome = clock.coefficients["CHR"].reindex(data.dnam.index)
+    man = data.metadata.index[data.metadata["sex"] == 1][0]
+    data.dnam.loc[(chromosome == blank) | (blank == "all"), man] = None
+    with pytest.warns(UserWarning, match=f"No sex for 1 of 10 .*{man}"):
+        result = clock.predict(data)["predicted_sex"]
+    assert result.index[result.isna()].tolist() == [man]
+
+
+def test_sex_estimation_raises_with_only_x_and_y_sites():
+    data, clock, _ = _sex_data()
+    chromosome = clock.coefficients["CHR"].reindex(data.dnam.index)
+    data.dnam = data.dnam[chromosome.isin(["X", "Y"])]
+    with pytest.raises(ValueError, match="other chromosomes"):
+        clock.predict(data)
+
+
+TRANSCRIPTOMIC_MODELS = [
+    name
+    for name, definition in model_definitions.items()
+    if definition["model"]["type"] == "LinearTranscriptomicModel"
+]
+
+
+@pytest.mark.parametrize("name", TRANSCRIPTOMIC_MODELS)
+def test_transcriptomic_models_work_with_default_imputation(name):
+    # The default imputation fills in CpG sites, which transcriptomic models
+    # don't have, so get() without arguments must not add it.
+    rna = pd.DataFrame({"s1": [1.0], "s2": [2.0]}, index=["ENSG00000000003"])
+    data = GeoData(pd.DataFrame(index=["s1", "s2"]), rna=rna)
+    result = ModelGallery().get(name).predict(data)
+    assert list(result.index) == ["s1", "s2"]

@@ -64,13 +64,11 @@ if not is_file_valid(data_file_path, expected_hash):
         "path": source_url,
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "format": "",
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "age": {"key": "age", "parse": "numeric"},
             },
-            "matrix-start": 73,
         },
     }
     source = DataSource(data_source_spec)
@@ -80,7 +78,7 @@ if not is_file_valid(data_file_path, expected_hash):
     dnam = (
         loaded_data.dnam.transpose().head(10).transpose()
     )  # Transpose and limit to 10 items
-    dnam.to_csv(data_file_path)
+    dnam.to_csv(data_file_path, lineterminator="\n")
 
     print("Verifying new DNAm data file")
     if not is_file_valid(data_file_path, expected_hash):
