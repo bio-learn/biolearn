@@ -563,12 +563,12 @@ def get_predictions(models, data):
     """
     all_results = []
     for model in models:
-        # Generate predictions for the dataset
-        results = model.predict(data)
-        name = model.details["name"]
-        # Validate that model metadata contains a 'name'
+        # Validate that model metadata contains a 'name' before predicting
         if "name" not in model.details:
             raise ValueError("Model metadata must contain a 'name'.")
+        name = model.details["name"]
+        # Generate predictions for the dataset
+        results = model.predict(data)
         # Rename prediction column to include the model name
         results.rename(
             columns={"Predicted": f"{name}_Predicted"}, inplace=True
