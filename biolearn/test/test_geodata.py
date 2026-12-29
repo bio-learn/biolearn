@@ -325,6 +325,128 @@ def test_file_overwriting_behavior(temp_dir):
     pd.testing.assert_frame_equal(geodata.dnam, loaded_geodata.dnam)
 
 
+def _create_snapshot_geodata(num_samples, prefix):
+    sample_ids = [f"{prefix}_{i}" for i in range(num_samples)]
+    metadata = pd.DataFrame({"age": [40.0] * num_samples}, index=sample_ids)
+    dnam = pd.DataFrame(
+        np.full((1, num_samples), 0.25), index=["cg_test"], columns=sample_ids
+    )
+    return GeoData(metadata, dnam=dnam)
+
+
+@pytest.mark.parametrize("name", ["snapshot", "snapshot[1]+.v2"])
+@pytest.mark.parametrize(
+    "old_count,new_count", [(1001, 2), (2500, 1001), (1001, 1000)]
+)
+def test_resave_shrinking_methylation_snapshot(
+    tmp_path, name, old_count, new_count
+):
+    _create_snapshot_geodata(old_count, "old").save_csv(tmp_path, name)
+    new = _create_snapshot_geodata(new_count, "new")
+    original = new.copy()
+
+    new.save_csv(tmp_path, name)
+    loaded = GeoData.load_csv(tmp_path, name)
+
+    pd.testing.assert_frame_equal(loaded.dnam, new.dnam)
+    pd.testing.assert_frame_equal(loaded.metadata, new.metadata)
+    pd.testing.assert_frame_equal(new.dnam, original.dnam)
+    pd.testing.assert_frame_equal(new.metadata, original.metadata)
+    expected_parts = max(1, (new_count + 999) // 1000)
+    assert sorted(
+        p.name
+        for p in tmp_path.iterdir()
+        if p.name.startswith(f"{name}_methylation_part")
+    ) == [
+        f"{name}_methylation_part{i}.csv" for i in range(1, expected_parts + 1)
+    ]
+
+
+def test_resave_methylation_snapshot_can_regrow(tmp_path):
+    for count in (1001, 2, 1001):
+        data = _create_snapshot_geodata(count, "sample")
+        data.save_csv(tmp_path, "snapshot")
+        loaded = GeoData.load_csv(tmp_path, "snapshot")
+        pd.testing.assert_frame_equal(loaded.dnam, data.dnam)
+        pd.testing.assert_frame_equal(loaded.metadata, data.metadata)
+
+
+def test_resave_methylation_snapshot_preserves_unrelated_paths(tmp_path):
+    name = "snapshot[1]+.v2"
+    _create_snapshot_geodata(1001, "old").save_csv(tmp_path, name)
+    obsolete = [
+        tmp_path / f"{name}_methylation_part{part}.csv" for part in (0, "03")
+    ]
+    for path in obsolete:
+        path.write_text("old chunk")
+    protected = [
+        tmp_path / "snapshot1+.v2_methylation_part2.csv",
+        tmp_path / f"{name}_other_methylation_part2.csv",
+        tmp_path / f"{name}_methylation_part2.csv.bak",
+        tmp_path / f"{name}_methylation_partnotes.csv",
+        tmp_path / f"{name}_rna.csv",
+    ]
+    for path in protected:
+        path.write_text("keep this file")
+    directory = tmp_path / f"{name}_methylation_part8.csv"
+    directory.mkdir()
+    target = tmp_path / "symlink_target.csv"
+    target.write_text("keep target")
+    symlink = tmp_path / f"{name}_methylation_part7.csv"
+    symlink.symlink_to(target)
+
+    _create_snapshot_geodata(2, "new").save_csv(tmp_path, name)
+
+    assert not (tmp_path / f"{name}_methylation_part2.csv").exists()
+    assert all(not path.exists() for path in obsolete)
+    assert all(path.read_text() == "keep this file" for path in protected)
+    assert directory.is_dir()
+    assert symlink.is_symlink()
+    assert target.read_text() == "keep target"
+
+
+@pytest.mark.parametrize("failed_layer", ["metadata", "methylation", "rna"])
+def test_resave_methylation_snapshot_does_not_clean_on_failed_write(
+    tmp_path, monkeypatch, failed_layer
+):
+    _create_snapshot_geodata(1001, "old").save_csv(tmp_path, "snapshot")
+    obsolete = tmp_path / "snapshot_methylation_part2.csv"
+    previous = obsolete.read_bytes()
+    new = _create_snapshot_geodata(2, "new")
+    new.rna = pd.DataFrame(
+        [[1.0, 2.0]], index=["gene"], columns=new.dnam.columns
+    )
+    original_to_csv = pd.DataFrame.to_csv
+
+    def fail_selected_write(frame, path, *args, **kwargs):
+        if f"_{failed_layer}" in os.fspath(path):
+            raise OSError("simulated write failure")
+        return original_to_csv(frame, path, *args, **kwargs)
+
+    monkeypatch.setattr(pd.DataFrame, "to_csv", fail_selected_write)
+    with pytest.raises(OSError, match="simulated write failure"):
+        new.save_csv(tmp_path, "snapshot")
+
+    assert obsolete.read_bytes() == previous
+
+
+def test_resave_without_methylation_preserves_existing_chunks(tmp_path):
+    _create_snapshot_geodata(1001, "old").save_csv(tmp_path, "snapshot")
+    previous = {
+        path.name: path.read_bytes()
+        for path in tmp_path.glob("snapshot_methylation_part*.csv")
+    }
+
+    GeoData(metadata=pd.DataFrame(index=["new_sample"])).save_csv(
+        tmp_path, "snapshot"
+    )
+
+    assert {
+        path.name: path.read_bytes()
+        for path in tmp_path.glob("snapshot_methylation_part*.csv")
+    } == previous
+
+
 def test_type_preservation_in_metadata(temp_dir):
     """
     Test that numeric metadata fields such as 'Age' remain numeric (int or float) after save and load.
