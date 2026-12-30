@@ -23,7 +23,8 @@ dependencies = [
   "xlrd",
   "openpyxl",
   "matplotlib",
-  "scikit-learn"
+  "scikit-learn",
+  "lifelines"
 ]
 
 keywords = ["biomarker"]
