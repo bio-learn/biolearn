@@ -71,6 +71,14 @@ def test_from_clinical_matrix_splits_metadata_and_biomarkers():
     assert "sex" not in geo.clinical.columns
 
 
+@pytest.mark.parametrize("sex", [[1, 2, np.nan], ["1", "2", "Unknown"]])
+def test_from_clinical_matrix_standardizes_sex(sex):
+    """NHANES and Framingham use 1 for male and 2 for female."""
+    df = _make_clinical_df().assign(sex=sex)
+    actual = GeoData.from_clinical_matrix(df).metadata["sex"]
+    np.testing.assert_array_equal(actual, [1, 0, np.nan])
+
+
 def test_from_clinical_matrix_preserves_values():
     """Values stay attached to the correct sample after the split."""
     df = _make_clinical_df()

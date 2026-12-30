@@ -8,6 +8,8 @@ from biolearn.data_library import (
     DataSource,
     DataLibrary,
     GeoData,
+    GeoSeriesMatrix,
+    rename_to_sample_ids,
 )
 from biolearn.model import get_data_file
 from biolearn.util import get_test_data_file
@@ -54,12 +56,10 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 12
     metadata:
       age:
-        row: 44
+        key: age
         parse: numeric
-    matrix-start: 72
 """
     test_file = StringIO(file_contents)
     actual = parse_library_file(test_file)
@@ -74,10 +74,7 @@ items:
         item.path
         == "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz"
     )
-    parser = item.parser
-    assert parser.id_row == 12
-    assert parser.metadata == {"age": {"row": 44, "parse": "numeric"}}
-    assert parser.matrix_start == 72
+    assert item.parser.metadata == {"age": {"key": "age", "parse": "numeric"}}
 
 
 def test_missing_id_gives_error():
@@ -88,12 +85,10 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
   parser:
     type: geo-matrix
-    id-row: 12
     metadata:
       age:
-        row: 44
+        key: age
         parse: numeric
-    matrix-start: 72
 """
     test_file = StringIO(file_contents)
     with pytest.raises(ValueError) as e:
@@ -109,12 +104,10 @@ items:
   path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
   parser:
     type: unknown-parser
-    id-row: 12
     metadata:
       age:
-        row: 44
+        key: age
         parse: numeric
-    matrix-start: 72
 """
     test_file = StringIO(file_contents)
     with pytest.raises(ValueError) as e:
@@ -129,38 +122,15 @@ items:
 - id: GSE40279
   parser:
     type: geo-matrix
-    id-row: 12
     metadata:
       age:
-        row: 44
+        key: age
         parse: numeric
-    matrix-start: 72
 """
     test_file = StringIO(file_contents)
     with pytest.raises(ValueError) as e:
         parse_library_file(test_file)
     assert str(e.value) == "'path' key is missing in item"
-
-
-def test_parser_missing_id_row_gives_error():
-    file_contents = """
----
-items:
-- id: GSE40279
-  path: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
-  parser:
-    type: geo-matrix
-    misspelled-id-row: 12
-    metadata:
-      age:
-        row: 44
-        parse: numeric
-    matrix-start: 72
-"""
-    test_file = StringIO(file_contents)
-    with pytest.raises(ValueError) as e:
-        parse_library_file(test_file)
-    assert str(e.value) == "Parser not valid: missing id-row"
 
 
 def test_missing_parser_gives_error():
@@ -190,13 +160,11 @@ def test_can_load_dnam():
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
-            "matrix-start": 74,
         },
     }
     source = DataSource(data_source_spec)
@@ -225,15 +193,14 @@ def test_load_dnam_with_matrix_file():
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
             "matrix-file": get_test_data_file("test_supplementary_matrix.txt"),
             "matrix-file-seperator": "space",
-            "matrix-file-key-line": 72,
+            "matrix-file-key-tag": "!Sample_data_key",
             "matrix-file-format": "pvalue",
         },
     }
@@ -311,13 +278,11 @@ def test_load_datasource_with_empty_tags(capsys):
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
-            "matrix-start": 74,
         },
         "tags": [],
     }
@@ -334,13 +299,11 @@ def test_load_datasource_with_work_needed_tag(capsys):
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
-            "matrix-start": 74,
         },
         "tags": ["work_needed"],
     }
@@ -358,13 +321,11 @@ def test_load_datasource_with_curated_tag(capsys):
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
-            "matrix-start": 74,
         },
         "tags": ["curated"],
     }
@@ -381,13 +342,11 @@ def test_datasource_with_unknown_corrections():
         "path": get_test_data_file("geo_dnam_test_file"),
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
-                "cancer": {"row": 50, "parse": "string"},
+                "age": {"key": "age", "parse": "numeric"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "cancer": {"key": "cancer type (ICD-10)", "parse": "string"},
             },
-            "matrix-start": 74,
         },
         "corrections": "nonexistent_correction",
     }
@@ -395,3 +354,112 @@ def test_datasource_with_unknown_corrections():
     with pytest.raises(ValueError) as e:
         source.load()
     assert "Unknown correction" in str(e.value)
+
+
+def test_metadata_key_reads_ragged_characteristics(tmp_path):
+    # GSM2 has an extra characteristic, which shifts its later rows down one.
+    matrix = tmp_path / "ragged_series_matrix.txt"
+    matrix.write_text(
+        '!Series_title\t"ragged"\n'
+        '!Sample_geo_accession\t"GSM1"\t"GSM2"\n'
+        '!Sample_characteristics_ch1\t"gender: F"\t"replicate: 2"\n'
+        '!Sample_characteristics_ch1\t"age: 40"\t"gender: M"\n'
+        '!Sample_characteristics_ch1\t"tissue: blood"\t"age (yrs): 55"\n'
+        '!Sample_characteristics_ch1\t""\t"tissue: saliva"\n'
+        "!series_matrix_table_begin\n"
+        '"ID_REF"\t"GSM1"\t"GSM2"\n'
+        "cg1\t0.1\t0.2\n"
+        "!series_matrix_table_end\n"
+    )
+    source = DataSource(
+        {
+            "id": "Ragged",
+            "path": str(matrix),
+            "parser": {
+                "type": "geo-matrix",
+                "metadata": {
+                    "sex": {"key": "gender", "parse": "sex"},
+                    "age": {"key": ["age", "age (yrs)"], "parse": "numeric"},
+                    "tissue": {"key": "tissue", "parse": "string"},
+                },
+            },
+        }
+    )
+    meta = source.load().metadata
+    assert meta.loc["GSM1"].to_dict() == {
+        "sex": 0,
+        "age": 40.0,
+        "tissue": "blood",
+    }
+    assert meta.loc["GSM2"].to_dict() == {
+        "sex": 1,
+        "age": 55.0,
+        "tissue": "saliva",
+    }
+
+
+def _load_geo_file(path, metadata=None, **parser):
+    parser = {"type": "geo-matrix", "metadata": metadata or {}, **parser}
+    source = DataSource({"id": "Geo", "path": str(path), "parser": parser})
+    return source.load()
+
+
+def test_geo_file_with_moved_lines_loads_the_same(tmp_path):
+    # GEO adds lines when it updates a file, so line numbers can't be trusted
+    path = get_test_data_file("geo_dnam_test_file")
+    with open(path) as f:
+        lines = f.readlines()
+    moved = tmp_path / "moved_series_matrix.txt"
+    moved.write_text("".join(lines[:5] + ["!Series_new\tline\n"] + lines[5:]))
+    fields = {"age": {"key": "Age", "parse": "numeric"}}
+
+    expected, actual = (_load_geo_file(p, fields) for p in (path, moved))
+
+    assert expected.metadata["age"].tolist() == [32, 24, 65, 25, 32]
+    pd.testing.assert_frame_equal(actual.metadata, expected.metadata)
+    pd.testing.assert_frame_equal(actual.dnam, expected.dnam)
+
+
+@pytest.mark.parametrize(
+    "field, message",
+    [
+        ({"key": "smoker"}, "has no 'smoker'"),
+        ({"key": "age"}, "more than one 'age'"),
+        ({"row": 47}, "needs a key"),
+    ],
+)
+def test_geo_field_that_is_not_clear_gives_error(field, message):
+    header = GeoSeriesMatrix(
+        [
+            "!Sample_geo_accession\tGSM1\tGSM2",
+            "!Sample_characteristics_ch1\tage: 40\tage: 50",
+            "!Sample_characteristics_ch1\tage: 99\ttissue: blood",
+        ]
+    )
+    with pytest.raises(ValueError, match=message):
+        header.values(field)
+
+
+def test_old_or_wrong_geo_input_gives_error():
+    with pytest.raises(ValueError, match="use matrix-file-key-tag"):
+        _load_geo_file("unused", **{"matrix-file-key-line": 53})
+    with pytest.raises(ValueError, match="not a GEO series matrix"):
+        GeoSeriesMatrix(["<html>", "Service unavailable"])
+
+
+def test_matrix_file_columns_must_match_the_samples():
+    header = GeoSeriesMatrix(
+        ["!Sample_geo_accession\tGSM1\tGSM2", "!Sample_title\ta\tb"]
+    )
+    data = pd.DataFrame([[1, 2, 3]], columns=["b", "other", "a"])
+
+    renamed = rename_to_sample_ids(data, header, "!Sample_title")
+    assert renamed.to_dict("records") == [{"GSM2": 1, "GSM1": 3}]
+
+    with pytest.raises(ValueError, match="No column"):
+        rename_to_sample_ids(data[["other"]], header, "!Sample_title")
+    with pytest.raises(ValueError, match="3 different column names"):
+        rename_to_sample_ids(data, header)
+    header.tags["!Sample_title"] = ["a", "a"]
+    with pytest.raises(ValueError, match="1 different column names"):
+        rename_to_sample_ids(data, header, "!Sample_title")

@@ -64,13 +64,11 @@ if not is_file_valid(data_file_path, expected_hash):
         "path": source_url,
         "parser": {
             "type": "geo-matrix",
-            "id-row": 33,
             "format": "",
             "metadata": {
-                "age": {"row": 47, "parse": "numeric"},
-                "sex": {"row": 41, "parse": "sex"},
+                "sex": {"key": "gender", "parse": "sex"},
+                "age": {"key": "age", "parse": "numeric"},
             },
-            "matrix-start": 73,
         },
     }
     source = DataSource(data_source_spec)

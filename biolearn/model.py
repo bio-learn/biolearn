@@ -1,3 +1,5 @@
+import gzip
+import json
 import os
 import cvxpy as cp
 import numpy as np
@@ -11,7 +13,9 @@ try:
     _TORCH_AVAILABLE = True
 except ImportError:
     _TORCH_AVAILABLE = False
+from scipy.linalg import solve
 from scipy.optimize import minimize_scalar
+from sklearn.gaussian_process.kernels import RBF
 from sklearn.linear_model import LinearRegression
 import requests
 import io
@@ -22,6 +26,7 @@ from typing import Optional, Dict, Any, Union
 from biolearn.data_library import GeoData
 from biolearn.dunedin_pace import dunedin_pace_normalization
 from biolearn.imputation import check_coverage
+from biolearn.metadata import standardize_sex
 from biolearn.util import get_data_file
 
 
@@ -34,7 +39,7 @@ def anti_trafo(x, adult_age=20):
 
 def preprocess_pasta(df):
     df = df.loc[~df.index.duplicated(keep="first")]  # keep first duplicate
-    genes = pd.read_csv("biolearn/data/Pasta.csv", index_col=0).index
+    genes = pd.read_csv(get_data_file("Pasta.csv"), index_col=0).index
     out = df.reindex(genes)  # select and order genes
     med = np.nanmedian(out.to_numpy())
     out = out.fillna(med)  # fill NA by overall median
@@ -941,6 +946,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "TranscriptomicPrediction.csv",
+            "default_imputation": "none",
             "preprocess": lambda rna_data: preprocess_rna(
                 map_ensembl_to_gene(rna_data)
             ),
@@ -1105,6 +1111,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "Pasta.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum * -4.76348378687217
             - 0.0502893445253186 * -4.76348378687217,
@@ -1123,6 +1130,7 @@ model_definitions = {
         "model": {
             "type": "LinearTranscriptomicModel",
             "file": "REG.csv",
+            "default_imputation": "none",
             "preprocess": preprocess_pasta,
             "transform": lambda sum: sum + 140.272578432562,
         },
@@ -1275,7 +1283,7 @@ if _TORCH_AVAILABLE:
                 X = (X - self.center) / (self.scale + 1e-8)
             # Pass the preprocessed input through the neural network
             with torch.no_grad():
-                preds = self.model(X).squeeze().numpy()
+                preds = self.model(X).numpy()
 
             # Return predictions as a DataFrame
             return pd.DataFrame(preds, index=df.columns, columns=["Predicted"])
@@ -1743,8 +1751,8 @@ class GrimageModel:
                 "GrimAge requires 'age' column in metadata (numeric age in years)"
             )
 
-        # Check for NaN sex values
-        sex_values = geo_data.metadata["sex"]
+        # Check for unknown sex values
+        sex_values = geo_data.metadata["sex"].apply(standardize_sex)
         if sex_values.isna().any():
             nan_samples = sex_values[sex_values.isna()].index.tolist()
             raise ValueError(
@@ -1763,16 +1771,16 @@ class GrimageModel:
                 f"Ensure all samples in methylation matrix have corresponding metadata entries."
             )
 
-        df = geo_data.dnam
-
-        # Transposing metadata so that its structure aligns with dnam (columns as samples)
-        transposed_metadata = geo_data.metadata.transpose()
+        # Work on a copy of the CpG rows the clock uses, so the rows added below
+        # (Age, Female, Intercept) don't end up in the caller's methylation matrix
+        needed = self.coefficients["var"]
+        needed = needed[needed.isin(geo_data.dnam.index)].unique()
+        df = geo_data.dnam.loc[needed].copy()
 
         # Add metadata rows to dnam DataFrame
-        df.loc["Age"] = transposed_metadata.loc["age"]
-        df.loc["Female"] = transposed_metadata.loc["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        female = (sex_values == 0).astype(int)
+        df.loc["Age"] = geo_data.metadata["age"]
+        df.loc["Female"] = female
         df.loc["Intercept"] = 1
 
         grouped = self.coefficients.groupby("Y.pred")
@@ -1792,9 +1800,7 @@ class GrimageModel:
                 all_data[name] = sub_clock_result
 
         all_data["Age"] = geo_data.metadata["age"]
-        all_data["Female"] = geo_data.metadata["sex"].apply(
-            lambda x: 1 if x == 0 else 0
-        )
+        all_data["Female"] = female
 
         all_data["COX"] = all_data.mul(cox_coefficients).sum(axis=1)
         age_key = "DNAmGrimAge"
@@ -2328,22 +2334,25 @@ class GPAgeModel:
     def __init__(self, model_file, sites):
         self.model_file = model_file
         self._sites = sites
-        self._model = None
-        self._training_means = None
+        self._weights = None
 
     def _load_model(self):
-        if self._model is not None:
+        if self._weights is not None:
             return
-        try:
-            import GPy
-        except ImportError:
-            raise ImportError(
-                "GPy is required for GP-age models. "
-                "Install with: pip install biolearn[gpage]"
-            )
-        model_path = get_data_file(self.model_file)
-        self._model = GPy.models.GPRegression.load_model(model_path)
-        self._training_means = np.mean(self._model.X, axis=0)
+        # A saved GPy model: training data, RBF kernel and noise. Dividing by
+        # the kernel variance doesn't change the predictions.
+        with gzip.open(get_data_file(self.model_file)) as f:
+            saved = json.load(f)
+        self._training_data = np.array(saved["X"])
+        self._kernel = RBF(saved["kernel"]["lengthscale"][0])
+        covariance = self._kernel(self._training_data)
+        covariance[np.diag_indices_from(covariance)] += (
+            saved["likelihood"]["variance"][0] / saved["kernel"]["variance"][0]
+        )
+        self._training_means = self._training_data.mean(axis=0)
+        self._weights = solve(
+            covariance, saved["Y"], assume_a="pos", overwrite_a=True
+        )
 
     @classmethod
     def from_definition(cls, clock_definition):
@@ -2364,7 +2373,7 @@ class GPAgeModel:
         if np.isnan(X).any():
             for i, mean_val in enumerate(self._training_means):
                 X[np.isnan(X[:, i]), i] = mean_val
-        predictions = self._model.predict(X)[0].squeeze()
+        predictions = self._kernel(X, self._training_data) @ self._weights
         return pd.DataFrame(
             predictions, index=dnam.columns, columns=["Predicted"]
         )

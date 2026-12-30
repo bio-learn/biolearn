@@ -77,3 +77,27 @@ def test_grimage_sample_mismatch():
         "Ensure all samples in methylation matrix have corresponding metadata"
         in error_msg
     )
+
+
+def test_grimage_does_not_modify_input_data():
+    """Predicting must not add rows to the caller's methylation matrix."""
+    test_data = get_test_data()
+    original_index = test_data.dnam.index.copy()
+
+    gallery = ModelGallery()
+    for name in ["GrimAgeV1", "GrimAgeV2"]:
+        gallery.get(name, imputation_method="none").predict(test_data)
+
+    assert test_data.dnam.index.equals(original_index)
+
+
+@pytest.mark.parametrize(
+    "female, male", [("F", "M"), ("female", "male"), (2, 1)]
+)
+def test_grimage_reads_other_sex_codes(female, male):
+    """They used to count as male, which also changed the age of women."""
+    data = get_test_data()
+    clock = ModelGallery().get("GrimAgeV1")
+    expected = clock.predict(data)
+    data.metadata["sex"] = data.metadata["sex"].map({0: female, 1: male})
+    pd.testing.assert_frame_equal(clock.predict(data), expected)

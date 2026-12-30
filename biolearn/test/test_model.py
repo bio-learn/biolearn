@@ -73,6 +73,12 @@ def test_models(model_name, model_entry):
 
     actual_results = test_model.predict(test_data).sort_index()
 
+    one = test_data.copy()
+    one.metadata = one.metadata[:1]
+    one.dnam = one.dnam.iloc[:, :1]
+    one.protein_olink = one.protein_olink[:1]
+    assert len(test_model.predict(one)) == 1, "Must work for one sample"
+
     # Load the expected results
     expected_results = load_test_data_file(
         f"expected_model_outputs/{model_name}.csv"

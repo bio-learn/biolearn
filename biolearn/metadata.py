@@ -18,43 +18,18 @@ def standardize_sex(value: Union[str, int, float, None]) -> Union[int, float]:
     Standard: 0 for female, 1 for male, NaN for unknown/missing values.
 
     Args:
-        value: Input sex value in various formats
+        value: Input sex value in various formats. 2 is read as female, as
+            in GEO, NHANES and Framingham.
 
     Returns:
         0 for female, 1 for male, NaN for unknown/missing
     """
-    if value is None:
-        return float("nan")
-
-    # Handle numeric inputs
-    if isinstance(value, (int, float)):
-        if math.isnan(value):
-            return float("nan")
-        # Convert common numeric encodings
-        if value == 0:
-            return 0  # female
-        elif value == 1:
-            return 1  # male
-        elif value == 2:
-            return 0  # female (GEO encoding: 1=male, 2=female)
-        else:
-            return float("nan")
-
-    # Handle string inputs
-    if isinstance(value, str):
-        normalized = value.strip().lower()
-        mapping = {
-            "female": 0,
-            "f": 0,
-            "male": 1,
-            "m": 1,
-            "unknown": float("nan"),
-            "nan": float("nan"),
-            "": float("nan"),
-        }
-        return mapping.get(normalized, float("nan"))
-
-    return float("nan")
+    try:
+        # Numbers and numeric text, such as "Sex: 1" in GEO
+        return {0: 0, 1: 1, 2: 0}.get(float(value), float("nan"))
+    except (TypeError, ValueError):
+        labels = {"female": 0, "f": 0, "male": 1, "m": 1}
+        return labels.get(str(value).strip().lower(), float("nan"))
 
 
 def sex_to_numeric(label: str) -> Union[int, float]:
