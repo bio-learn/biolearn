@@ -114,6 +114,38 @@ def test_models(model_name, model_entry):
     )
 
 
+@pytest.mark.parametrize(
+    "model_name",
+    [
+        "AlcoholMcCartney",
+        "SmokingMcCartney",
+        "BMI_McCartney",
+        "EducationMcCartney",
+        "TotalCholesterolMcCartney",
+        "HDLCholesterolMcCartney",
+        "LDLCholesterolMcCartney",
+        "BodyFatMcCartney",
+    ],
+)
+def test_mccartney_predictors_are_linear_scores(model_name):
+    # McCartney et al. 2018 fitted these predictors with linear LASSO
+    # regression, so the score is the weighted sum of the methylation values.
+    test_data = GeoData.load_csv(
+        get_test_data_file("testset/"), "testset", validate=False
+    )
+    test_model = model.LinearMethylationModel.from_definition(
+        model.model_definitions[model_name]
+    )
+    weights = test_model.coefficients["CoefficientTraining"]
+    expected = test_data.dnam.loc[weights.index].mul(weights, axis=0).sum()
+
+    actual = test_model.predict(test_data)["Predicted"]
+
+    pd.testing.assert_series_equal(
+        actual.sort_index(), expected.sort_index(), check_names=False
+    )
+
+
 def test_dunedin_pace_normalization():
     test_data = GeoData.load_csv(get_test_data_file("testset/"), "testset")
     sample_inputs = test_data.dnam
