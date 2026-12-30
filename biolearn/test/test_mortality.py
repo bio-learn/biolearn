@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("lifelines")  # comes with biolearn[examples]
+
 from biolearn.mortality import (
     calculate_mortality_hazard_ratios,
     calculate_age_adjusted_c_index,
