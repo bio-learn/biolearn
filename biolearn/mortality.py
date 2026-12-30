@@ -1,7 +1,5 @@
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 from lifelines import CoxPHFitter
 from lifelines.statistics import logrank_test
 from lifelines.utils import concordance_index
@@ -273,6 +271,11 @@ def plot_hazard_ratios(hazard_ratio_data):
     Returns:
         None
     """
+    # matplotlib and seaborn are optional (the `plotting` extra): import them here,
+    # not at module level, so the rest of this module stays usable without them.
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
     sorted_data = hazard_ratio_data.sort_values("HR", ascending=True)
 
     # Generate colors from the "rocket" palette
