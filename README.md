@@ -32,6 +32,22 @@ from biolearn.data_library import DataLibrary
 
 If it executes with no errors then the library is installed. To get started check out [some code examples](https://bio-learn.github.io/auto_examples/index.html)
 
+## Caching downloads
+
+By default biolearn caches downloaded data in a per-user cache directory, so re-running the
+same analysis does not re-download the same files. To use your own cache location or size
+limit, pass a `LocalFolderCache` to `DataLibrary`:
+
+```python
+from biolearn.cache import LocalFolderCache
+from biolearn.data_library import DataLibrary
+
+cache = LocalFolderCache('data/cache/', 1000)
+data = DataLibrary(cache=cache).get("GSE41169").load()
+```
+
+The second argument is the cache's maximum size in gigabytes.
+
 ## Discord server
 
 The biolearn team has a [discord server](https://discord.gg/wZH85WRTxN) to answer questions,
