@@ -746,7 +746,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "BMI_McCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "EducationMcCartney": {
@@ -758,7 +757,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "EducationMcCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "TotalCholesterolMcCartney": {
@@ -770,7 +768,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "TotalCholesterolMcCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "HDLCholesterolMcCartney": {
@@ -782,7 +779,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "HDLCholesterolMcCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "LDLCholesterolMcCartney": {
@@ -794,7 +790,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "LDLCholesterolMcCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "BodyFatMcCartney": {
@@ -806,7 +801,6 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "BodyFatMcCartney.csv",
-            "transform": lambda x: 1 / (1 + np.exp(-x)),
         },
     },
     "BMI_Reed": {
