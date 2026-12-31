@@ -168,6 +168,34 @@ def test_deconvolution_proportions_are_not_negative():
     assert np.allclose(proportions.sum(axis=1), 1)
 
 
+def test_depression_barbu_uses_m_values_without_undocumented_intercept():
+    """Barbu weights were fitted on residualised M-values, not beta values."""
+    entry = model.model_definitions["DepressionBarbu"]
+    barbu = model.LinearMethylationModel.from_definition(entry)
+    assert "intercept" not in barbu.coefficients.index
+
+    weights = barbu.coefficients["CoefficientTraining"]
+    data = GeoData.load_csv(
+        get_test_data_file("testset/"), "testset", validate=False
+    )
+    betas = data.dnam.loc[weights.index]
+    m_values = np.log2(
+        betas.clip(1e-6, 1 - 1e-6) / (1 - betas.clip(1e-6, 1 - 1e-6))
+    )
+    expected = m_values.mul(weights, axis=0).sum(axis=0).sort_index()
+
+    predicted = barbu.predict(data)["Predicted"].sort_index()
+    assert np.allclose(predicted, expected, atol=1e-5)
+
+    # The beta-based score is not equivalent to the published M-value score.
+    beta_score = betas.mul(weights, axis=0).sum(axis=0).sort_index()
+    assert np.corrcoef(beta_score, expected)[0, 1] < 0.8
+
+    # Extreme beta values must not produce inf/nan M-values.
+    bounded = model.beta_to_m_values(pd.DataFrame({"a": [0.0, 1.0, 0.5]}))
+    assert np.isfinite(bounded.to_numpy()).all()
+
+
 # Run the test
 if __name__ == "__main__":
     pytest.main([__file__])
