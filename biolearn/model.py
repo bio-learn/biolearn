@@ -103,7 +103,9 @@ model_definitions = {
         "model": {
             "type": "LinearMethylationModel",
             "file": "Horvath1.csv",
-            "transform": lambda sum: anti_trafo(sum + 0.696),
+            # Intercept from Horvath 2013 Additional file 3 (CoefficientTraining
+            # for "(Intercept)"), the value Horvath's own DNAmAge code uses.
+            "transform": lambda sum: anti_trafo(sum + 0.695507258),
         },
     },
     "Hannum": {

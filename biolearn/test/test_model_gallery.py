@@ -261,3 +261,19 @@ def test_transcriptomic_models_work_with_default_imputation(name):
     data = GeoData(pd.DataFrame(index=["s1", "s2"]), rna=rna)
     result = ModelGallery().get(name).predict(data)
     assert list(result.index) == ["s1", "s2"]
+
+
+def test_horvathv1_uses_the_published_intercept():
+    # Horvath 2013 Additional file 3 gives the intercept as 0.695507258, and
+    # Horvath's own DNAmAge code uses it at that precision. Rounding it to
+    # 0.696 shifts every adult prediction by about 0.0103 years, so pin it.
+    model = ModelGallery().get("Horvathv1")
+    sites = model.methylation_sites()
+    dnam = pd.DataFrame(0.0, index=sorted(sites), columns=["s1"], dtype=float)
+    data = GeoData(pd.DataFrame(index=["s1"]), dnam=dnam)
+
+    predicted = model.predict(data)["Predicted"].iloc[0]
+
+    # All betas are zero, so the weighted sum is zero and the prediction is
+    # the transform of the intercept alone: 21 * 0.695507258 + 20.
+    assert predicted == pytest.approx(34.605652418, abs=1e-9)
