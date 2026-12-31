@@ -7,13 +7,14 @@ import gzip
 import shutil
 import os
 import math
+import warnings
 import matplotlib.pyplot as plt
 
 
 from biolearn.util import cached_download, get_data_file
 from biolearn.defaults import default_cache
 from biolearn.cache import NoCache
-from biolearn.metadata import _iter_library_items
+from biolearn.metadata import numeric_to_sex, standardize_sex
 
 
 def parse_after_colon(s):
@@ -1463,45 +1464,40 @@ class DataLibrary:
     def _parse_library_file(self, library_file):
         return parse_library_file(library_file, self.cache)
 
-    def search(self, **criteria):
+    def search(self, *, resolve=False, **criteria):
         """
-        Search and preview metadata across all available datasets without loading them.
+        Search and preview metadata across available datasets.
 
-        This method allows you to explore what datasets are available and their metadata
-        characteristics before deciding which ones to load. It's particularly useful for
-        discovering datasets that match specific criteria like sex, age, or other metadata fields.
+        By default this is a lightweight search over ``library.yaml``: it does
+        not load sample data. In this mode ``sex`` only checks whether a
+        dataset exposes a sex parser (or has direct sex metadata), and
+        ``min_age``/``max_age`` raise ``ValueError`` because no dataset in the
+        library carries resolved age metadata. Pass ``resolve=True`` to load
+        each candidate dataset's sample metadata and filter on actual sex and
+        age values; this can download data and is therefore opt-in.
 
         Parameters
         ----------
+        resolve : bool, default False
+            Load sample metadata to filter by actual values.
         criteria : keyword arguments
-            Keyword arguments for filtering datasets.
-            Common filters include:
+            Supported filters:
 
-            - sex (str): Filter by sex ("male", "female", "unknown")
-            - min_age (float): Minimum age threshold
-            - max_age (float): Maximum age threshold
+            - sex (str): ``"female"``, ``"male"``, or ``"unknown"``
+            - min_age (float): Minimum age threshold (requires ``resolve=True``)
+            - max_age (float): Maximum age threshold (requires ``resolve=True``)
 
         Returns
         -------
         pandas.DataFrame
-            A DataFrame with columns including 'series_id' and available
-            metadata fields for each matching dataset.
+            A DataFrame with ``series_id``, parser capability flags, and
+            (when ``resolve=True``) the number of matching samples.
 
         Examples
         --------
-        >>> # Find all datasets with female subjects
         >>> library = DataLibrary()
-        >>> female_datasets = library.search(sex="female")
-
-        >>> # Find datasets with elderly subjects (70+ years)
-        >>> elderly_datasets = library.search(min_age=70)
-
-        >>> # Find male datasets with subjects over 50
-        >>> male_elderly = library.search(sex="male", min_age=50)
-
-        >>> # View available metadata fields
-        >>> all_datasets = library.search()
-        >>> print(all_datasets.columns.tolist())
+        >>> datasets_with_sex = library.search(sex="female")
+        >>> elderly = library.search(resolve=True, min_age=70)
 
         Notes
         -----
@@ -1510,106 +1506,120 @@ class DataLibrary:
         - 1 = male
         - NaN = unknown/missing
         """
+        if "sex" in criteria:
+            wanted = str(criteria["sex"]).strip().lower()
+            if wanted not in {"female", "male", "unknown"}:
+                raise ValueError(
+                    f"Invalid sex filter {criteria['sex']!r}; "
+                    "expected 'female', 'male', or 'unknown'."
+                )
+        if not resolve and ("min_age" in criteria or "max_age" in criteria):
+            raise ValueError(
+                "Age filtering requires sample-level metadata, which is not "
+                "stored in library.yaml. Call search(resolve=True, ...) to "
+                "load metadata, or load a dataset and filter its metadata "
+                "directly."
+            )
 
         hits = []
-
         try:
-            for sid, entry in _iter_library_items():
-                # Resolve metadata dictionary - always use a copy to avoid modifying original data
+            for source in self.sources:
+                sid = source.id
+                entry = source.source_definition
+                # Direct metadata (if present in a custom library file)
                 meta = {}
-
-                # First check for direct metadata
                 if "metadata" in entry:
                     meta = entry["metadata"].copy()
-
-                # Then check for direct top-level fields (but don't overwrite existing)
                 if "sex" in entry and "sex" not in meta:
                     meta["sex"] = entry["sex"]
                 if "age" in entry and "age" not in meta:
-                    age_val = entry["age"]
-                    if isinstance(age_val, (int, float, str)):
-                        try:
-                            meta["age"] = float(age_val)
-                        except (ValueError, TypeError):
-                            pass
+                    try:
+                        meta["age"] = float(entry["age"])
+                    except (ValueError, TypeError):
+                        pass
 
-                # Apply sex filter
+                parser = entry.get("parser", {})
+                parser_metadata = parser.get("metadata", {})
+                if not parser_metadata and "metadata_keys_parse" in parser:
+                    parser_metadata = parser.get("metadata_keys_parse", {})
+                has_sex_parser = "sex" in parser_metadata
+                has_age_parser = "age" in parser_metadata
+
+                result_entry = {
+                    "series_id": sid,
+                    "has_sex_parser": has_sex_parser,
+                    "has_age_parser": has_age_parser,
+                }
+
                 if "sex" in criteria:
-                    wanted = criteria["sex"].lower()
                     raw_sex = meta.get("sex")
-
-                    # Check if dataset has sex information available
-                    parser = entry.get("parser", {})
-                    # Handle both 'metadata' and 'metadata_keys_parse' structures
-                    parser_metadata = parser.get("metadata", {})
-                    if not parser_metadata and "metadata_keys_parse" in parser:
-                        parser_metadata = parser.get("metadata_keys_parse", {})
-                    has_sex_parser = "sex" in parser_metadata
-
-                    # If we have direct sex metadata, try to match it
+                    sex_str = None
                     if raw_sex is not None:
-                        sex_str = None
-
-                        # Convert to standardized string for comparison
                         if isinstance(raw_sex, str):
-                            sex_lower = raw_sex.strip().lower()
-                            # Map common variations
-                            if sex_lower in ["f", "female"]:
-                                sex_str = "female"
-                            elif sex_lower in ["m", "male"]:
-                                sex_str = "male"
-                            elif sex_lower in ["unknown", "u", ""]:
+                            sex_str = raw_sex.strip().lower()
+                            sex_str = {"f": "female", "m": "male"}.get(
+                                sex_str, sex_str
+                            )
+                            if sex_str in {"u", ""}:
                                 sex_str = "unknown"
-                            else:
-                                sex_str = sex_lower
                         elif isinstance(
                             raw_sex, (int, float)
                         ) and not math.isnan(raw_sex):
-                            # Handle numeric encoding
-                            sex_map = {
-                                0: "female",  # Standard
-                                1: "male",  # Standard
-                                2: "female",  # GEO encoding (reversed)
-                            }
-                            sex_str = sex_map.get(int(raw_sex), "unknown")
+                            sex_str = numeric_to_sex(raw_sex)
                         else:
                             sex_str = "unknown"
-
-                        # Skip if sex doesn't match
                         if sex_str != wanted:
                             continue
-
-                    elif not has_sex_parser:
-                        # No sex information at all - skip this dataset
-                        continue
-                    # If has_sex_parser but no direct metadata, include the dataset
-                    # because we can't determine the actual sex without loading data
-
-                # Apply age filters
-                if "min_age" in criteria:
-                    age = meta.get("age")
-                    if age is None or age < criteria["min_age"]:
+                    elif not resolve and not has_sex_parser:
                         continue
 
-                if "max_age" in criteria:
-                    age = meta.get("age")
-                    if age is None or age > criteria["max_age"]:
+                if not resolve:
+                    for key, value in meta.items():
+                        if value is not None:
+                            result_entry[key] = value
+                    hits.append(result_entry)
+                    continue
+
+                # resolve=True: load sample metadata and filter on real values
+                try:
+                    sample_meta = source.load().metadata
+                except Exception as exc:
+                    warnings.warn(
+                        f"Could not load metadata for {sid!r}: {exc}",
+                        UserWarning,
+                        stacklevel=2,
+                    )
+                    continue
+                if sample_meta is None or sample_meta.empty:
+                    continue
+
+                mask = pd.Series(True, index=sample_meta.index)
+                if "sex" in criteria:
+                    if "sex" not in sample_meta.columns:
                         continue
+                    sexes = sample_meta["sex"].map(standardize_sex)
+                    if wanted == "unknown":
+                        mask &= sexes.isna()
+                    else:
+                        mask &= sexes == {"female": 0, "male": 1}[wanted]
+                if "min_age" in criteria or "max_age" in criteria:
+                    if "age" not in sample_meta.columns:
+                        continue
+                    ages = pd.to_numeric(sample_meta["age"], errors="coerce")
+                    if "min_age" in criteria:
+                        mask &= ages >= criteria["min_age"]
+                    if "max_age" in criteria:
+                        mask &= ages <= criteria["max_age"]
 
-                # Create result entry with series_id
-                result_entry = {"series_id": sid}
-
-                # Add metadata fields that exist
-                for key, value in meta.items():
-                    if value is not None:
-                        result_entry[key] = value
-
+                n_matching = int(mask.sum())
+                if not n_matching:
+                    continue
+                result_entry["n_samples_matching"] = n_matching
                 hits.append(result_entry)
         except Exception:
             # If iteration fails, return empty DataFrame
             return pd.DataFrame(columns=["series_id"])
 
-        # Always return a DataFrame, even if empty
         if not hits:
             return pd.DataFrame(columns=["series_id"])
 
