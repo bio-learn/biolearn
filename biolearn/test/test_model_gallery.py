@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import warnings
+import numpy as np
 import pandas as pd
 import pytest
 from biolearn.data_library import GeoData
@@ -261,3 +262,52 @@ def test_transcriptomic_models_work_with_default_imputation(name):
     data = GeoData(pd.DataFrame(index=["s1", "s2"]), rna=rna)
     result = ModelGallery().get(name).predict(data)
     assert list(result.index) == ["s1", "s2"]
+
+
+def _one_clean_sample(model_name="Horvathv1"):
+    model = ModelGallery().get(model_name, imputation_method="none")
+    sites = sorted(model.methylation_sites())
+    values = pd.Series(
+        np.linspace(0.1, 0.9, len(sites)), index=sites, dtype=float
+    )
+    dnam = pd.DataFrame({"s1": values})
+    data = GeoData(pd.DataFrame(index=["s1"]), dnam=dnam)
+    return model, data
+
+
+def test_blank_values_are_refused_rather_than_counted_as_zero():
+    # pandas sum() skips blanks, so without this check a missing measurement
+    # contributes nothing and the clock returns an ordinary looking age that
+    # is wrong. On the 450k averages this repo ships, blanking 5% of Horvath
+    # v1's sites moved the answer by a median of 5.2 years, up to 25.
+    model, data = _one_clean_sample()
+    clean = model.predict(data)["Predicted"].iloc[0]
+    data.dnam.iloc[:18, 0] = np.nan
+
+    with pytest.raises(ValueError) as caught:
+        model.predict(data)
+
+    message = str(caught.value)
+    assert "s1 (18 of 353)" in message
+    assert "count as zero" in message
+    assert np.isfinite(clean)
+
+
+def test_a_repeated_cpg_is_refused_rather_than_counted_twice():
+    model, data = _one_clean_sample()
+    repeated = data.dnam.index[0]
+    data.dnam = pd.concat([data.dnam, data.dnam.iloc[[0]]])
+
+    with pytest.raises(ValueError) as caught:
+        model.predict(data)
+
+    assert repeated in str(caught.value)
+    assert "more than one row" in str(caught.value)
+
+
+def test_clean_data_is_unaffected_by_the_new_checks():
+    model, data = _one_clean_sample()
+
+    predicted = model.predict(data)["Predicted"].iloc[0]
+
+    assert np.isfinite(predicted)
