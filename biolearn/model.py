@@ -1586,6 +1586,8 @@ class LinearMethylationModel(LinearModel):
 
     def _validate_required_features(self, matrix_data):
         required_cpgs = self.methylation_sites()
+        self._reject_repeated_cpgs(matrix_data, required_cpgs)
+        self._reject_blank_values(matrix_data, required_cpgs)
         missing_cpgs = sorted(set(required_cpgs) - set(matrix_data.index))
         if not missing_cpgs:
             return
@@ -1605,6 +1607,59 @@ class LinearMethylationModel(LinearModel):
             f"{model_label} ({len(missing_cpgs)}/{len(required_cpgs)}): "
             f"{preview}. "
             "Provide methylation data with these CpGs or use an imputation method that includes them."
+        )
+
+    def _model_label(self):
+        model_name = self.details.get("name")
+        return f" for model '{model_name}'" if model_name else ""
+
+    def _reject_repeated_cpgs(self, matrix_data, required_cpgs):
+        """A CpG on two rows would be counted twice in the weighted sum."""
+        needed = matrix_data.index[matrix_data.index.isin(required_cpgs)]
+        repeated = sorted(set(needed[needed.duplicated()]))
+        if not repeated:
+            return
+        preview = ", ".join(repeated[: self._MISSING_CPG_PREVIEW_LIMIT])
+        remaining = len(repeated) - self._MISSING_CPG_PREVIEW_LIMIT
+        if remaining > 0:
+            preview += f" (+{remaining} more)"
+        plural = "CpG site is" if len(repeated) == 1 else "CpG sites are"
+        raise ValueError(
+            f"{len(repeated)} {plural} on more than one row"
+            f"{self._model_label()}: {preview}. Each would be counted once "
+            "per row in the weighted sum. "
+            "GeoData.from_methylation_matrix averages repeated rows."
+        )
+
+    def _reject_blank_values(self, matrix_data, required_cpgs):
+        """A blank value would silently count as zero in the weighted sum."""
+        needed = matrix_data.reindex(
+            [cpg for cpg in required_cpgs if cpg in matrix_data.index]
+        )
+        if not len(needed):
+            return
+        blank_per_sample = needed.isna().sum()
+        affected = blank_per_sample[blank_per_sample > 0]
+        if affected.empty:
+            return
+        worst = affected.sort_values(ascending=False)
+        preview = ", ".join(
+            f"{sample} ({count} of {len(required_cpgs)})"
+            for sample, count in worst.head(
+                self._MISSING_CPG_PREVIEW_LIMIT
+            ).items()
+        )
+        remaining = len(worst) - self._MISSING_CPG_PREVIEW_LIMIT
+        if remaining > 0:
+            preview += f" (+{remaining} more samples)"
+        plural = "sample has" if len(affected) == 1 else "samples have"
+        raise ValueError(
+            f"{len(affected)} {plural} no value for some of the CpG sites "
+            f"this model needs{self._model_label()}: {preview}. A blank would "
+            "count as zero in the weighted sum and the prediction would look "
+            "ordinary while being wrong. Fill them in first, for example with "
+            "ModelGallery().get(name) which imputes by default, or "
+            "biolearn.imputation.hybrid_impute."
         )
 
     def methylation_sites(self):
